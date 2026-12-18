@@ -107,6 +107,17 @@ details.card summary{cursor:pointer;font-weight:600}
 .lb .az button:disabled{opacity:.28}
 @keyframes pop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
 .lrow{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:8px 2px;text-align:left}.lrow .cover{width:40px}
+.row2{display:flex;justify-content:space-between;align-items:baseline;font-size:.92rem}
+.pbar{height:14px;border-radius:7px;background:rgba(255,255,255,.12);overflow:hidden;margin:6px 0 16px}
+.pbar i{display:block;height:100%;border-radius:7px;animation:grow .8s ease-out}
+@keyframes grow{from{width:0}}
+@media (prefers-reduced-motion:reduce){.pbar i{animation:none}}
+.grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tile{min-width:0}
+.tile .t{overflow-wrap:anywhere;word-break:break-word;hyphens:auto}
+.cover{min-width:0;width:100%}
+.cover .m{min-height:0;min-width:0;overflow:hidden;overflow-wrap:anywhere;word-break:break-word;hyphens:auto}
+body{overflow-x:hidden}
 .cover-page{text-align:center;padding:6vh 6px 0}.cover-page h2{font-size:2.4rem;margin:24px 0 8px}.cover-page .go{margin-top:26px}
 .steps{display:flex;gap:6px;margin:4px 0 6px}.steps i{flex:1;height:5px;border-radius:3px;background:var(--line)}.steps i.on{background:var(--grad)}
 #dock{flex-direction:column-reverse;align-items:flex-end;gap:12px}
@@ -314,7 +325,8 @@ function dash(){const F=S.films,n=F.length,ser=F.filter(f=>f.serie).length,mins=
  const rec=F.slice().sort((a,b)=>b.id-a.id).slice(0,10);
  $("#p0").innerHTML=`<div class="hero"><div class="lab">Meine Sammlung</div><div class="n">${n.toLocaleString("de-DE")}</div><p>Titel gesamt${ser?` • davon ${ser} Serien`:""}</p></div>
  <div class="two"><div class="gl"><span class="lab">Ich gesehen</span><div class="big"><b>${ich}</b>${ring(ich,"#f2c14e")}</div></div><div class="gl"><span class="lab">Nicole gesehen</span><div class="big"><b>${nic}</b>${ring(nic,"#ff6b6b")}</div></div></div>
- <div class="pills"><div>Ungesehen von mir: <b>${n-ich}</b></div><div>Von beiden ungesehen: <b>${none}</b></div></div>
+ <div class="two"><div class="gl"><span class="lab">Ungesehen von mir</span><div class="big"><b>${n-ich}</b><div class="pbar" style="flex:1;margin:0 0 0 12px"><i style="width:${pct(n-ich)}%;background:linear-gradient(90deg,#e0a800,#f2c14e)"></i></div></div><span class="lab">${pct(n-ich)} % der Sammlung</span></div>
+ <div class="gl"><span class="lab">Von beiden ungesehen</span><div class="big"><b>${none}</b><div class="pbar" style="flex:1;margin:0 0 0 12px"><i style="width:${pct(none)}%;background:linear-gradient(90deg,#1a6fe0,#3cc9a0)"></i></div></div><span class="lab">${pct(none)} % der Sammlung</span></div></div>
  <h2>Zuletzt hinzugefügt</h2><div class="strip">${rec.map(f=>`<button class="tile" data-id="${f.id}">${cover(f,0)}</button>`).join("")}</div>
  <div class="kpis"><div><b>${F.filter(f=>f.lent).length}</b><span>verliehen</span></div><div><b>${F.filter(f=>f.steel).length}</b><span>Steelbooks</span></div><div><b>${F.filter(f=>f.format==="3D").length}</b><span>in 3D</span></div></div>
  <details class="card" style="margin-top:14px"><summary>Mehr Statistik</summary><p class="muted">${Math.round(mins/60).toLocaleString("de-DE")} Stunden Laufzeit, das sind ${(mins/1440).toFixed(0)} Tage am Stück.</p><div class="lab">Filme pro Jahrzehnt</div>${bars(dec)}<div class="lab" style="margin-top:10px">Top-Genres</div>${bars(gen)}<div class="lab" style="margin-top:10px">Top-Regie, antippen für das Regal</div>${dir.map(d=>`<button class="dir" data-r="${esc(d[0])}"><span>${esc(d[0])}</span><b>${d[1]}</b></button>`).join("")}</details>
@@ -338,7 +350,8 @@ function dash(){const F=S.films,n=F.length,ser=F.filter(f=>f.serie).length,mins=
  const pct=v=>n?Math.round(v/n*100):0,ring=(v,c)=>`<div class="ring" style="--p:${pct(v)};--c:${c}"><span>${pct(v)} %</span></div>`;
  $("#p0").innerHTML=`<div class="hero"><div class="lab">Meine Sammlung</div><div class="n">${n.toLocaleString("de-DE")}</div><p>Titel gesamt${ser?` • davon ${ser} Serien`:""}</p></div>
  <div class="two"><div class="gl"><span class="lab">Ich gesehen</span><div class="big"><b>${ich}</b>${ring(ich,"#f2c14e")}</div></div><div class="gl"><span class="lab">Nicole gesehen</span><div class="big"><b>${nic}</b>${ring(nic,"#ff6b6b")}</div></div></div>
- <div class="pills"><div>Ungesehen von mir: <b>${n-ich}</b></div><div>Von beiden ungesehen: <b>${none}</b></div></div>
+ <div class="two"><div class="gl"><span class="lab">Ungesehen von mir</span><div class="big"><b>${n-ich}</b><div class="pbar" style="flex:1;margin:0 0 0 12px"><i style="width:${pct(n-ich)}%;background:linear-gradient(90deg,#e0a800,#f2c14e)"></i></div></div><span class="lab">${pct(n-ich)} % der Sammlung</span></div>
+ <div class="gl"><span class="lab">Von beiden ungesehen</span><div class="big"><b>${none}</b><div class="pbar" style="flex:1;margin:0 0 0 12px"><i style="width:${pct(none)}%;background:linear-gradient(90deg,#1a6fe0,#3cc9a0)"></i></div></div><span class="lab">${pct(none)} % der Sammlung</span></div></div>
  <h2>Im Verleih</h2>${lent.length?`<div class="card" style="padding:4px 12px">${lent.map(f=>`<button class="lrow" data-id="${f.id}">${cover({...f,lent:null},0)}<span><b>${esc(f.titel)}</b><br><span class="muted">an ${esc(f.lent.an)} seit ${esc(f.lent.seit)}</span></span></button>`).join("")}</div>`:'<div class="card muted">Aktuell ist nichts verliehen.</div>'}
  <details class="card" style="margin-top:14px"><summary>Mehr Statistik</summary><p class="muted">${Math.round(mins/60).toLocaleString("de-DE")} Stunden Laufzeit, das sind ${(mins/1440).toFixed(0)} Tage am Stück. ${F.filter(f=>f.steel).length} Steelbooks, ${F.filter(f=>f.format==="3D").length} Filme in 3D.</p><div class="lab">Filme pro Jahrzehnt</div>${bars(dec)}<div class="lab" style="margin-top:10px">Top-Genres</div>${bars(gen)}<div class="lab" style="margin-top:10px">Top-Regie, antippen für das Regal</div>${dir.map(d=>`<button class="dir" data-r="${esc(d[0])}"><span>${esc(d[0])}</span><b>${d[1]}</b></button>`).join("")}</details>
  ${S.demo?'<p class="hint">Beispieldaten. Deine Sammlung importierst du im Admin-Reiter per CSV.</p>':""}<p class="hint">Wische nach links für das Regal</p>`;
