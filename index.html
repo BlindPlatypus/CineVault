@@ -608,6 +608,38 @@ input[type=range]{accent-color:#3cc9a0}
 #tut .twel img{width:92px;margin-bottom:8px}
 #tut .twel h3{margin:4px 0 8px;font:400 2rem/1 "Bebas Neue",sans-serif;letter-spacing:.03em}
 #tut .twel .go{margin-top:16px}
+
+/* ===== v16 ===== */
+#peek .pc{width:min(76vw,330px)!important}
+#peek .pimg{display:block;width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:12px;box-shadow:0 22px 44px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.08)}
+#peek .pnone{width:100%;aspect-ratio:2/3;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:16px;text-align:center;background:linear-gradient(135deg,#1a4f9e,#0f6a52);box-shadow:0 22px 44px rgba(0,0,0,.65)}
+#peek .pnone b{font:400 2rem/1.05 "Bebas Neue",sans-serif}
+#tut .tspot{box-shadow:0 0 0 9999px rgba(3,10,14,.62)!important}
+#tut .tbub{padding:11px 13px 10px!important;border-radius:16px!important;left:12px!important;right:12px!important}
+#tut .tbub h3{font-size:1.25rem!important;margin:0 0 3px!important}
+#tut .tbub p{font-size:.88rem!important;line-height:1.4!important}
+#tut .tnav{margin-top:9px!important;gap:6px!important}
+#tut .tdots i{width:5px!important;height:5px!important}
+#tut .tdots i.on{width:12px!important}
+#tut .tnav .tsnd{width:30px!important;height:30px!important}
+#tut .tbk{background:none!important;color:var(--mut)!important;padding:6px 8px!important;font-size:.82rem;border:0}
+#tut .tnx{padding:7px 14px!important;font-size:.85rem;border-radius:11px!important;border:0;color:#fff;background:var(--grad)}
+#tut .tskip{padding:6px 11px!important;font-size:.78rem!important}
+#tut .tarr{position:absolute;width:14px;height:14px;background:rgba(14,32,42,.97);border:1px solid rgba(127,224,242,.35);transform:rotate(45deg)}
+#tut .tarr.up{top:-8px;border-right:0;border-bottom:0}
+#tut .tarr.dn{bottom:-8px;border-left:0;border-top:0}
+#tut .thand{position:absolute;z-index:3;pointer-events:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5))}
+#tut .thand i{position:absolute;left:4px;top:-2px;width:18px;height:18px;border-radius:50%;border:2px solid #3cc9a0;opacity:0}
+#tut .thand.tap svg{animation:htap 1.4s ease-in-out infinite}
+#tut .thand.tap i{animation:hring 1.4s ease-out infinite}
+#tut .thand.hold svg{animation:hhold 2.2s ease-in-out infinite}
+#tut .thand.hold i{animation:hhring 2.2s ease-out infinite}
+#tut .thand.swipe{animation:hswipe 1.8s cubic-bezier(.4,0,.2,1) infinite}
+@keyframes htap{0%,100%{transform:translate(0,8px)}40%{transform:translate(0,0) scale(.9)}55%{transform:translate(0,8px)}}
+@keyframes hring{0%,35%{opacity:0;transform:scale(.4)}45%{opacity:1}100%{opacity:0;transform:scale(2.2)}}
+@keyframes hhold{0%,100%{transform:translate(0,8px)}20%,75%{transform:scale(.88)}}
+@keyframes hhring{0%,15%{opacity:0;transform:scale(.4)}25%{opacity:1;transform:scale(.6)}75%{opacity:.9;transform:scale(2.4)}85%,100%{opacity:0;transform:scale(2.6)}}
+@keyframes hswipe{0%{transform:translateX(40px);opacity:0}15%{opacity:1}70%{transform:translateX(-70px);opacity:1}100%{transform:translateX(-80px);opacity:0}}
 </style>
 </head>
 <body>
@@ -1422,14 +1454,18 @@ document.addEventListener("pointerdown",e=>{const t=e.target.closest(".tile[data
  clearTimeout(tiltT);tiltT=setTimeout(()=>openPeek(+t.dataset.id,cv),480)},{passive:true});
 const untilt=()=>{clearTimeout(tiltT);document.querySelectorAll(".tile.tilt").forEach(t=>{t.classList.remove("tilt");const c=t.querySelector(".cover");if(c)c.style.transform=""});if(peekOn)closePeek()};
 document.addEventListener("pointermove",e=>{if(document.querySelector(".tile.tilt")&&!peekOn&&Math.hypot(e.clientX-tSX,e.clientY-tSY)>10)untilt()},{passive:true});
-["pointerup","pointercancel"].forEach(ev=>document.addEventListener(ev,untilt,{passive:true}));
+document.addEventListener("pointerup",()=>{if(!peekOn)untilt()},{passive:true});document.addEventListener("pointercancel",()=>{if(!peekOn)untilt()},{passive:true});
+document.addEventListener("touchmove",e=>{if(peekOn&&e.cancelable)e.preventDefault()},{passive:false});
+["touchend","touchcancel","mouseup"].forEach(ev=>document.addEventListener(ev,()=>{if(peekOn)untilt()},{passive:true}));
 document.addEventListener("contextmenu",e=>{if(e.target.closest(".tile"))e.preventDefault()});
 document.addEventListener("click",e=>{if(swallow&&e.target.closest(".tile")){e.preventDefault();e.stopPropagation();swallow=false}},true);
 function openPeek(id,cv){const f=S.films.find(x=>x.id===id);if(!f)return;peekOn=true;swallow=true;buzz(15);
- const o=document.createElement("div");o.id="peek";if(cur===3)o.className="fr";o.innerHTML=`<div class="pc">${cover(f,0)}</div><h3>${esc(f.titel)}</h3><div class="muted">${[f.jahr,f.min?f.min+" Min.":""].filter(Boolean).join(" · ")}</div><div class="seen"><span style="--pc:${P("b").color}" class="av b ${f.ich?"on":""}"><span>${pavIn("b")}</span></span><span style="--pc:${P("n").color}" class="av n ${f.nic?"on":""}"><span>${pavIn("n")}</span></span></div>`;
+ const o=document.createElement("div");o.id="peek";if(cur===3)o.className="fr";peekSrc=cv;o.innerHTML=`<div class="pc">${peekPoster(f)}</div><h3>${esc(f.titel)}</h3><div class="muted">${[f.jahr,f.min?f.min+" Min.":""].filter(Boolean).join(" · ")}</div><div class="seen"><span style="--pc:${P("b").color}" class="av b ${f.ich?"on":""}"><span>${pavIn("b")}</span></span><span style="--pc:${P("n").color}" class="av n ${f.nic?"on":""}"><span>${pavIn("n")}</span></span></div>`;
  document.body.appendChild(o);o.animate([{opacity:0},{opacity:1}],{duration:200});const pc=o.querySelector(".pc"),a=cv.getBoundingClientRect(),b=pc.getBoundingClientRect();
  pc.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px) scale(${a.width/b.width})`,transformOrigin:"0 0"},{transform:"none",transformOrigin:"0 0"}],{duration:380,easing:"cubic-bezier(.3,1.3,.5,1)"})}
-function closePeek(){peekOn=false;const o=$("#peek");if(o)o.animate([{opacity:1},{opacity:0}],{duration:180}).onfinish=()=>o.remove()}
+function closePeek(){peekOn=false;const o=$("#peek");if(!o)return;const pc=o.querySelector(".pc");
+ if(pc&&peekSrc&&peekSrc.isConnected&&!RM){const a=pc.getBoundingClientRect(),b=peekSrc.getBoundingClientRect();if(b.width){pc.animate([{transform:"none",transformOrigin:"0 0"},{transform:`translate(${b.left-a.left}px,${b.top-a.top}px) scale(${b.width/a.width})`,transformOrigin:"0 0"}],{duration:240,easing:"cubic-bezier(.4,0,.6,1)",fill:"forwards"})}}
+ o.animate([{opacity:1},{opacity:0}],{duration:240,delay:40,fill:"forwards"}).onfinish=()=>o.remove()}
 /* Navigation Icons */
 document.querySelectorAll("#nav button").forEach((b,i)=>b.addEventListener("click",()=>{if(RM||SET.calm)return;const sv=b.querySelector("svg");if(!sv)return;
  if(i===0)sv.animate([{transform:"none"},{transform:"translateY(-6px) scaleY(1.05)",offset:.35},{transform:"translateY(1px) scaleY(.92)",offset:.7},{transform:"none"}],{duration:520,easing:"ease-out"});
@@ -1488,9 +1524,9 @@ function profLayout(){const o=$("#p3"),h=o.querySelector("h2");if(h)h.textConten
  ${ch("start","Startseite","Damit öffnet die App",[[0,"Dashboard"],[1,"Regal"],[2,"Filmabend"]],SET.start||0)}
  ${ch("font","Schriftgröße","",[["n","Normal"],["l","Groß"]],SET.font||"n")}
  ${ch("nw","Filmabend","Vorauswahl bei „Wer hat den Film noch nicht gesehen?“",W.map(x=>[x[1],x[0]]),SET.nw!=null?SET.nw:1)}
- <div class="setb"><button class="sm" id="tutb" style="margin:0">Tutorial erneut ansehen</button></div></div><h2 style="margin-top:28px">Admineinstellungen</h2>`;
+ <div class="setb" style="display:flex;gap:8px;flex-wrap:wrap"><button class="sm" id="instb" style="margin:0">${isStandalone()?"✓ App ist installiert":"App installieren"}</button><button class="sm" id="tutb" style="margin:0">Tutorial erneut ansehen</button></div></div><h2 style="margin-top:28px">Admineinstellungen</h2>`;
  if(pc){h.after(pw);pw.after(st)}else h.after(st);
- const tb=st.querySelector("#tutb");if(tb)tb.onclick=()=>tutStart();const sv=st.querySelector("#svol");if(sv){sv.oninput=()=>{SET.vol=+sv.value;saveSet()};sv.onchange=()=>SND.add()}
+ const tb=st.querySelector("#tutb");if(tb)tb.onclick=()=>tutStart();const ib=st.querySelector("#instb");if(ib)ib.onclick=installApp;const sv=st.querySelector("#svol");if(sv){sv.oninput=()=>{SET.vol=+sv.value;saveSet()};sv.onchange=()=>SND.add()}
  st.querySelectorAll(".sw").forEach(b=>b.onclick=()=>{const k=b.dataset.k,on=!b.classList.contains("on");b.classList.toggle("on",on);b.setAttribute("aria-checked",on);SET[k]=on;saveSet();if(k==="seen")grid();if(on&&k==="vib")buzz(15)});
  st.querySelectorAll(".setc .chip").forEach(b=>b.onclick=()=>{const k=b.dataset.k;let v=b.dataset.v;if(k==="cols"||k==="start"||k==="nw")v=+v;SET[k]=v;saveSet();
   b.parentElement.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b));if(!RM){b.classList.remove("spr");void b.offsetWidth;b.classList.add("spr")}
@@ -1660,44 +1696,69 @@ const SND=(()=>{let ac=null,nb=null;const on=()=>SET.snd!==false&&(SET.vol==null
 
 
 
-/* ---------- v15: Tutorial ---------- */
+/* ---------- v16: Tutorial ---------- */
+const firstTile=lent=>{const ts=[...document.querySelectorAll("#gr .tile")];const t=lent===false?ts.find(x=>{const f=S.films.find(y=>y.id===+x.dataset.id);return f&&!f.lent}):ts[0];return t?+t.dataset.id:null};
+const ensDet=lent=>()=>{const o=$("#det");if(!o.classList.contains("on")||FDET){const id=firstTile(lent);if(id!=null)openDet(id)}};
 const TUT=[
- {t:"Willkommen",x:"Hi, ich bin Ben, schön, dass du dabei bist! Ich zeig dir in einer Minute, was CineVault alles kann. Tippe einfach auf Weiter, wenn du so weit bist.",tab:0,sel:null},
- {t:"Dashboard",x:"Das ist dein Dashboard. Oben siehst du, wie viele Filme in deinem Regal stehen. Darunter, wie viel davon du schon gesehen hast, und welche Filme gerade verliehen sind.",tab:0,sel:"#p0 .hero"},
- {t:"Regal",x:"Im Regal findest du alle Filme, alphabetisch sortiert. Oben schaltest du zwischen Filmen und Serien um. Mit dem A-bis-Z-Knopf springst du direkt zu einem Buchstaben. Und wenn du ein Cover lange gedrückt hältst, bekommst du eine Vorschau.",tab:1,sel:"#gr .tile"},
- {t:"Detailseite",x:"Tippst du ein Cover an, öffnet sich die Detailseite. Hier markierst du, ob du den Film gesehen hast, und kannst ihn verleihen. Wisch einfach nach links oder rechts zum nächsten Film.",tab:1,sel:"#det .seen",enter:()=>{const t=document.querySelector("#gr .tile");if(t)openDet(+t.dataset.id)},leave:()=>{$("#det").classList.remove("on")}},
- {t:"Hab ich den schon?",x:"Mit dem Mikro fragst du die App: Hab ich den schon? Einfach antippen und den Titel sagen. Perfekt, wenn du im Laden vor dem Regal stehst.",tab:0,sel:"#mic",round:1},
- {t:"Film hinzufügen",x:"Mit dem Plus fügst du neue Filme hinzu. Entweder suchst du den Titel, oder du scannst den Barcode auf der Hülle. Du kannst auch mehrere Filme direkt nacheinander eintragen.",tab:0,sel:"#plus",round:1},
- {t:"Filmabend",x:"Ihr wisst nicht, was ihr schauen sollt? Beim Filmabend beantwortest du vier kurze Fragen, und CineVault würfelt euch einen passenden Film aus. Popcorn inklusive.",tab:2,sel:"#p2 .cover-page",enter:()=>{N.res=null;N.step=-1;night()}},
- {t:"Freunde",x:"Unter Freunde siehst du die Regale der anderen. Gefällt dir ein Film, schickst du einfach eine Leihanfrage. Kommt eine Anfrage an dich, sagt dir ein roter Punkt Bescheid.",tab:3,sel:"#p5 .frc2",enter:()=>{if(FV){FV=null;friends()}}},
- {t:"Profil",x:"In deinem Profil legst du deinen Namen, deine Farbe und dein Profilbild fest. Bei den Einstellungen passt du die App ganz nach deinem Geschmack an.",tab:4,sel:"#p3 .pcard"},
- {t:"Viel Spaß!",x:"Das war's schon! Viel Spaß beim Stöbern, Sammeln und bei euren Filmabenden. Wir sehen uns im Regal!",tab:0,sel:null}];
-let TI=-1,TA=null;
-function tutAuto(){let d=null;try{d=localStorage.getItem("cinevault-tut")}catch(e){}if(!d&&!$("#tut"))tutStart()}
+ {t:"Willkommen",x:"Hi, ich bin Ben! Ich zeig dir kurz die wichtigsten Funktionen. Tipp einfach irgendwo hin, um weiterzumachen.",tab:0},
+ {t:"Deine Sammlung",x:"Hier siehst du auf einen Blick, wie viele Filme in deinem Regal stehen.",tab:0,sel:"#p0 .hero"},
+ {t:"Gesehen",x:"Darunter siehst du, wie viele deiner Filme schon gesehen wurden.",tab:0,sel:"#p0 .seenc"},
+ {t:"Filme und Serien",x:"Im Regal schaltest du oben zwischen Filmen und Serien um.",tab:1,sel:"#p1 .seg",hand:"tap"},
+ {t:"A bis Z",x:"Mit dem A–Z-Knopf öffnest du das Alphabet und springst direkt zu einem Buchstaben.",tab:1,sel:"#lb",hand:"tap",handSel:"#lb .tog",enter:()=>{setTimeout(()=>{if(TI===4){$("#lb").classList.add("open");setTimeout(()=>{if(TI===4)tutPlace(TUT[4])},260)}},900)},leave:()=>$("#lb").classList.remove("open")},
+ {t:"Vorschau",x:"Halte ein Cover gedrückt, um das ganze Filmplakat als Vorschau zu sehen.",tab:1,sel:"#gr .tile",hand:"hold"},
+ {t:"Gesehen markieren",x:"Auf der Detailseite tippst du auf deinen Kreis, wenn du den Film gesehen hast.",tab:1,det:1,enter:ensDet(false),sel:"#det .seen",hand:"tap",handSel:"#det #gi"},
+ {t:"Verleihen",x:"Verleihst du einen Film, trag hier einfach den Namen ein und tipp auf Verleihen.",tab:1,det:1,enter:ensDet(false),sel:["#det #an","#det #vlb"],hand:"tap",handSel:"#det #vlb"},
+ {t:"Blättern",x:"Wisch nach links oder rechts, um direkt zum nächsten Film zu blättern.",tab:1,det:1,enter:ensDet(false),sel:"#det .res",hand:"swipe"},
+ {t:"Hab ich den schon?",x:"Tipp aufs Mikro und sag einen Titel. Die App sagt dir sofort, ob du den Film schon hast.",tab:0,sel:"#mic",round:1,hand:"tap"},
+ {t:"Film hinzufügen",x:"Mit dem Plus fügst du neue Filme hinzu, per Titelsuche oder per Barcode.",tab:0,sel:"#plus",round:1,hand:"tap"},
+ {t:"Filmabend",x:"Beim Filmabend beantwortest du vier kurze Fragen, und die App würfelt euch einen Film aus.",tab:2,sel:"#p2 .cover-page .go",hand:"tap",enter:()=>{N.res=null;N.step=-1;night()}},
+ {t:"Freunde",x:"Unter Freunde tippst du auf einen Freund und stöberst in seinem Regal.",tab:3,sel:"#p5 .frc2",hand:"tap",enter:()=>{if(FV){FV=null;friends()}}},
+ {t:"Leihanfrage",x:"Gefällt dir ein Film, tipp auf Leihanfrage. Anfragen an dich erkennst du am roten Punkt.",tab:3,det:1,sel:"#det #lreq",hand:"tap",enter:()=>{const D=demoFr(),id=D.t.ids.find(x=>!D.t.lent.includes(x));if(id!=null&&!($("#det").classList.contains("on")&&FDET)){FDL=[id];openFDet("t",id)}}},
+ {t:"Profil",x:"Im Profil legst du Name, Farbe und Profilbild fest und passt die Einstellungen an.",tab:4,sel:"#p3 .pcard"},
+ {t:"Viel Spaß!",x:"Das war's! Viel Spaß mit CineVault, wir sehen uns im Regal!",tab:0}];
+let TI=-1,TA=null,TDIR=1;
+function tutAuto(){let d=null;try{d=localStorage.getItem("cinevault-tut2")}catch(e){}if(!d&&!$("#tut"))tutStart()}
 function tutStart(){if($("#tut"))return;const o=document.createElement("div");o.id="tut";
- o.innerHTML=`<div class="tspot none" style="left:50%;top:50%;width:0;height:0"></div><div class="twel"><img src="${$(".brand .bl").src}" alt=""><h3>Willkommen bei CineVault</h3><p class="muted" style="margin:0">Eine kurze Tour, etwa eine Minute. Mach am besten den Ton an.</p><button class="go" id="tgo">Tour starten</button><button class="sm" id="tno" style="margin-top:10px">Überspringen</button></div>`;
+ o.innerHTML=`<div class="tspot none" style="left:50%;top:50%;width:0;height:0"></div><div class="twel"><img src="${$(".brand .bl").src}" alt=""><h3>Willkommen bei CineVault</h3><p class="muted" style="margin:0">Eine kurze Tour mit ${TUT.length} Schritten. Mach am besten den Ton an.</p><button class="go" id="tgo">Tour starten</button><button class="sm" id="tno" style="margin-top:10px">Überspringen</button></div>`;
  document.body.appendChild(o);if(!RM)o.querySelector(".twel").animate([{opacity:0,transform:"translateY(-46%) scale(.94)"},{opacity:1,transform:"translateY(-50%)"}],{duration:380,easing:"cubic-bezier(.3,1.3,.5,1)"});
- $("#tgo").onclick=()=>{o.querySelector(".twel").remove();TA=new Audio();TA.preload="auto";tutGo(0)};$("#tno").onclick=tutEnd}
-function tutEnd(){const o=$("#tut");if(TA){TA.pause();TA=null}if(TI>=0&&TUT[TI]&&TUT[TI].leave)TUT[TI].leave();TI=-1;try{localStorage.setItem("cinevault-tut","1")}catch(e){}
+ $("#tgo").onclick=e=>{e.stopPropagation();o.querySelector(".twel").remove();TA=new Audio();TA.preload="auto";tutGo(0)};$("#tno").onclick=e=>{e.stopPropagation();tutEnd()};
+ o.addEventListener("click",e=>{if(TI<0||e.target.closest("button"))return;tutGo(TI+1)})}
+function tutEnd(){const o=$("#tut");if(TA){TA.pause();TA=null}if(TI>=0&&TUT[TI]&&TUT[TI].leave)TUT[TI].leave();TI=-1;$("#det").classList.remove("on");FDET=false;try{localStorage.setItem("cinevault-tut2","1")}catch(e){}
  if(o){o.animate([{opacity:1},{opacity:0}],{duration:250}).onfinish=()=>o.remove()}if(cur!==0)tab(0)}
-function tutGo(i){const o=$("#tut");if(!o)return;if(TI>=0&&TUT[TI].leave)TUT[TI].leave();if(i>=TUT.length){tutEnd();return}TI=i;const st=TUT[i];
+function tutSel(st){if(!st.sel)return[];return(Array.isArray(st.sel)?st.sel:[st.sel]).map(q=>document.querySelector(q)).filter(Boolean)}
+function tutGo(i){const o=$("#tut");if(!o)return;TDIR=i>=TI?1:-1;if(TI>=0&&TUT[TI]&&TUT[TI].leave)TUT[TI].leave();if(i<0)i=0;if(i>=TUT.length){tutEnd();return}TI=i;const st=TUT[i];
+ if(!st.det&&$("#det").classList.contains("on")){$("#det").classList.remove("on");FDET=false}
  if(cur!==st.tab)tab(st.tab);if(st.enter)st.enter();
- let b=o.querySelector(".tbub");if(!b){b=document.createElement("div");b.className="tbub";o.appendChild(b);const sk=document.createElement("button");sk.className="tskip";sk.textContent="Überspringen";sk.onclick=tutEnd;o.appendChild(sk)}
+ let b=o.querySelector(".tbub");if(!b){b=document.createElement("div");b.className="tbub";o.appendChild(b);const sk=document.createElement("button");sk.className="tskip";sk.textContent="Überspringen";sk.onclick=tutEnd;o.appendChild(sk);const h=document.createElement("div");h.className="thand";h.innerHTML='<svg viewBox="0 0 24 24" width="44" height="44"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V11m0-1a1.5 1.5 0 0 1 3 0v4.5a6 6 0 0 1-6 6h-1a6 6 0 0 1-4.6-2.2L4.2 15a1.5 1.5 0 0 1 2.3-1.9L9 15.5" fill="#fff" stroke="#0b2230" stroke-width="1.4" stroke-linejoin="round"/></svg><i></i>';o.appendChild(h)}
  const muted=SET.tutm===true;
- b.innerHTML=`<h3>${esc(st.t)}</h3><p>${esc(st.x)}</p><div class="tnav"><div class="tdots">${TUT.map((_,k)=>`<i class="${k===i?"on":""}"></i>`).join("")}</div><button class="tsnd" aria-label="Ton an oder aus">${muted?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6"/></svg>':'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4zM17 8a5 5 0 0 1 0 8M19.5 5.5a9 9 0 0 1 0 13"/></svg>'}</button>${i?'<button class="sm" id="tbk" style="margin:0;padding:10px 14px">Zurück</button>':""}<button id="tnx">${i===TUT.length-1?"Fertig":"Weiter"}</button></div>`;
+ b.innerHTML=`<span class="tarr"></span><h3>${esc(st.t)}</h3><p>${esc(st.x)}</p><div class="tnav"><div class="tdots">${TUT.map((_,k)=>`<i class="${k===i?"on":""}"></i>`).join("")}</div><button class="tsnd" aria-label="Ton an oder aus">${muted?'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6"/></svg>':'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4zM17 8a5 5 0 0 1 0 8"/></svg>'}</button>${i?'<button class="tbk" id="tbk">Zurück</button>':""}<button class="tnx" id="tnx">${i===TUT.length-1?"Fertig":"Weiter"}</button></div>`;
  $("#tnx").onclick=()=>tutGo(i+1);const bk=$("#tbk");if(bk)bk.onclick=()=>tutGo(i-1);
  b.querySelector(".tsnd").onclick=()=>{SET.tutm=!(SET.tutm===true);saveSet();if(SET.tutm&&TA)TA.pause();tutGo(i)};
  if(TA){TA.pause();if(!muted){TA.src=`audio/tut-${String(i+1).padStart(2,"0")}.mp3`;TA.volume=SET.vol!=null?SET.vol:.8;TA.play().catch(()=>{})}}
- setTimeout(()=>tutPlace(st),st.enter||cur!==st.tab?420:120)}
-function tutPlace(st){const o=$("#tut");if(!o)return;const sp=o.querySelector(".tspot"),b=o.querySelector(".tbub");const el=st.sel?document.querySelector(st.sel):null;
- if(!el){sp.classList.add("none");Object.assign(sp.style,{left:innerWidth/2+"px",top:innerHeight/2+"px",width:"0px",height:"0px"});b.style.top=Math.max(80,innerHeight/2-b.offsetHeight/2)+"px";return}
- const r0=el.getBoundingClientRect();if(r0.top<70||r0.bottom>innerHeight-110){el.scrollIntoView({block:"center"});}
- requestAnimationFrame(()=>{const r=el.getBoundingClientRect(),pad=8;sp.classList.remove("none");
-  Object.assign(sp.style,{left:(r.left-pad)+"px",top:(r.top-pad)+"px",width:(r.width+pad*2)+"px",height:(r.height+pad*2)+"px",borderRadius:st.round?"50%":"18px"});
-  const bh=b.offsetHeight;b.style.top=(r.top+r.height/2>innerHeight/2?Math.max(16,r.top-pad-bh-16):Math.min(innerHeight-bh-16,r.bottom+pad+16))+"px"})}
+ o.querySelector(".thand").style.display="none";
+ setTimeout(()=>{if(TI!==i)return;if(st.sel&&!tutSel(st).length){tutGo(i+TDIR);return}tutPlace(st)},st.enter||st.det?460:(cur!==st.tab?420:80))}
+function tutPlace(st){const o=$("#tut");if(!o)return;const sp=o.querySelector(".tspot"),b=o.querySelector(".tbub"),hd=o.querySelector(".thand"),ar=b.querySelector(".tarr");const els=tutSel(st);
+ const SAFE=12;
+ if(!els.length){sp.classList.add("none");Object.assign(sp.style,{left:innerWidth/2+"px",top:innerHeight/2+"px",width:"0px",height:"0px"});b.style.top=Math.max(80,innerHeight/2-b.offsetHeight/2)+"px";b.style.bottom="";ar.style.display="none";return}
+ const r0=els[0].getBoundingClientRect();if(r0.top<90||r0.bottom>innerHeight-150)els[0].scrollIntoView({block:"center"});
+ requestAnimationFrame(()=>{const rs=els.map(e=>e.getBoundingClientRect());const r={left:Math.min(...rs.map(x=>x.left)),top:Math.min(...rs.map(x=>x.top)),right:Math.max(...rs.map(x=>x.right)),bottom:Math.max(...rs.map(x=>x.bottom))};r.width=r.right-r.left;r.height=r.bottom-r.top;const pad=8;
+  sp.classList.remove("none");Object.assign(sp.style,{left:(r.left-pad)+"px",top:(r.top-pad)+"px",width:(r.width+pad*2)+"px",height:(r.height+pad*2)+"px",borderRadius:st.round?"50%":"16px"});
+  const bh=b.offsetHeight,cx=r.left+r.width/2,below=(r.top+r.height/2)<innerHeight/2;
+  let top=below?r.bottom+pad+14:r.top-pad-bh-14;if(below&&top+bh>innerHeight-SAFE)top=innerHeight-bh-SAFE;if(!below&&top<SAFE+40)top=SAFE+40;
+  b.style.top=top+"px";ar.style.display="block";ar.className="tarr "+(below?"up":"dn");ar.style.left=Math.max(18,Math.min(innerWidth-32-18,cx-16-6))+"px";
+  if(st.hand&&!RM){const he=st.handSel?document.querySelector(st.handSel):els[0];const hr=(he||els[0]).getBoundingClientRect();hd.style.display="block";hd.className="thand "+st.hand;hd.style.left=(hr.left+hr.width/2-14)+"px";hd.style.top=(hr.top+hr.height/2-6)+"px"}})}
 (()=>{let sx=0;document.addEventListener("touchstart",e=>{if($("#tut .tbub"))sx=e.touches[0].clientX},{passive:true});document.addEventListener("touchend",e=>{if(!$("#tut .tbub"))return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>60)tutGo(TI+(dx<0?1:-1))},{passive:true})})();
 addEventListener("resize",()=>{if(TI>=0)tutPlace(TUT[TI])});
 if(SET.intro===false||RM)setTimeout(tutAuto,1800);
+/* ---------- v16: Vorschau-Plakat, Installieren ---------- */
+let peekSrc=null,DIP=null;
+function peekPoster(f){const u=CV.get(f.id);return u?`<img class="pimg" src="${u}" alt="">`:`<div class="pnone"><b>${esc(f.titel)}</b><span>${esc(f.format||"")}</span></div>`}
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();DIP=e});
+const isStandalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+function installApp(){if(isStandalone())return;if(DIP){DIP.prompt();DIP.userChoice.finally(()=>{DIP=null;if(cur===4)admin()});return}
+ const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);const o=document.createElement("div");o.id="crop";
+ o.innerHTML=`<div class="card" style="max-width:340px;text-align:left"><b style="font-size:1.1rem">App installieren</b>${ios?`<ol style="padding-left:20px;line-height:1.7;margin:10px 0 0"><li>Öffne die Seite in <b>Safari</b>.</li><li>Tippe unten auf <b>Teilen</b> (Quadrat mit Pfeil nach oben).</li><li>Wähle <b>Zum Home-Bildschirm</b>.</li><li>Tippe oben rechts auf <b>Hinzufügen</b>.</li></ol>`:`<ol style="padding-left:20px;line-height:1.7;margin:10px 0 0"><li>Öffne die Seite in <b>Chrome</b>.</li><li>Tippe oben rechts auf das Menü <b>⋮</b>.</li><li>Wähle <b>App installieren</b> oder <b>Zum Startbildschirm hinzufügen</b>.</li></ol>`}<button class="go" id="ix" style="margin-top:14px">Verstanden</button></div>`;
+ document.body.appendChild(o);$("#ix").onclick=()=>o.remove()}
 
 load();all();introStart();setHH();if(SET.nw!=null)N.w=+SET.nw;tab(+(SET.start||0));addEventListener("load",moveInd);
 loadCovers().then(()=>{if(CV.size)all()});
