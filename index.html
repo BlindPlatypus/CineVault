@@ -587,6 +587,27 @@ html.seenmark .tile[data-seen="1"] .cover::before{content:"";position:absolute;r
 .fhit .fwho{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:.85rem;color:var(--mut)}
 .fhit .fwho .avs{width:22px;height:22px;font-size:.75rem}
 input[type=range]{accent-color:#3cc9a0}
+
+/* ===== v15: Tutorial ===== */
+#tut{position:fixed;inset:0;z-index:120;touch-action:none}
+#tut .tspot{position:absolute;border-radius:18px;box-shadow:0 0 0 9999px rgba(3,10,14,.78);transition:left .45s cubic-bezier(.3,1.1,.4,1),top .45s cubic-bezier(.3,1.1,.4,1),width .45s cubic-bezier(.3,1.1,.4,1),height .45s cubic-bezier(.3,1.1,.4,1),border-radius .45s;pointer-events:none}
+#tut .tspot::after{content:"";position:absolute;inset:-4px;border-radius:inherit;border:2px solid #3cc9a0;box-shadow:0 0 18px rgba(60,201,160,.6);animation:tsp 1.6s ease-in-out infinite}
+#tut .tspot.none::after{display:none}
+@keyframes tsp{50%{opacity:.35}}
+#tut .tbub{position:absolute;left:16px;right:16px;padding:16px 16px 14px;border-radius:20px;background:rgba(14,32,42,.97);border:1px solid rgba(127,224,242,.35);box-shadow:0 10px 34px rgba(0,0,0,.55);transition:top .4s cubic-bezier(.3,1.1,.4,1)}
+#tut .tbub h3{margin:0 0 6px;font:400 1.6rem/1 "Bebas Neue",sans-serif;letter-spacing:.03em;color:#7fe0f2}
+#tut .tbub p{margin:0;font-size:.95rem;line-height:1.5}
+#tut .tnav{display:flex;align-items:center;gap:10px;margin-top:14px}
+#tut .tdots{display:flex;gap:5px;flex:1}
+#tut .tdots i{width:7px;height:7px;border-radius:50%;background:#2a3943;transition:background .3s,width .3s}
+#tut .tdots i.on{background:#3cc9a0;width:18px;border-radius:4px}
+#tut .tnav button{border:0;border-radius:14px;padding:10px 18px;font-weight:700;color:#fff;background:var(--grad)}
+#tut .tnav .tsnd{width:40px;height:40px;padding:0;border-radius:50%;background:#1c3a52;display:grid;place-items:center}
+#tut .tskip{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:14px;border:1px solid rgba(255,255,255,.2);background:rgba(14,32,42,.85);color:var(--ink);border-radius:18px;padding:8px 14px;font-size:.85rem}
+#tut .twel{position:absolute;left:24px;right:24px;top:50%;transform:translateY(-50%);text-align:center;padding:26px 20px;border-radius:24px;background:rgba(14,32,42,.97);border:1px solid rgba(127,224,242,.35);box-shadow:0 10px 40px rgba(0,0,0,.6)}
+#tut .twel img{width:92px;margin-bottom:8px}
+#tut .twel h3{margin:4px 0 8px;font:400 2rem/1 "Bebas Neue",sans-serif;letter-spacing:.03em}
+#tut .twel .go{margin-top:16px}
 </style>
 </head>
 <body>
@@ -704,7 +725,7 @@ function tab(n){const d=n>=cur?"fr":"fl";if(n!==3&&unl)admT=Date.now()+600000;cu
  $("#dock").style.display=n===3?"none":"flex";$("#lb").style.display=n===1&&(SET.sort||"titel")==="titel"?"flex":"none";if(n===4)admin();window.scrollTo(0,0)}
 document.querySelectorAll("#nav button").forEach((b,i)=>b.onclick=()=>tab(i));
 let tx=0,ty=0,ok=0;
-document.addEventListener("touchstart",e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY;ok=tx>24&&tx<innerWidth-24&&!e.target.closest("input,select,textarea,.lb,#dock,.strip,nav")&&!document.querySelector(".ov.on")},{passive:true});
+document.addEventListener("touchstart",e=>{const t=e.touches[0];tx=t.clientX;ty=t.clientY;ok=tx>24&&tx<innerWidth-24&&!e.target.closest("input,select,textarea,.lb,#dock,.strip,nav")&&!document.querySelector(".ov.on")&&!document.querySelector("#tut,#peek,#crop,#scanov.on")},{passive:true});
 document.addEventListener("touchend",e=>{if(!ok)return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;if(Math.abs(dx)>70&&Math.abs(dy)<45)tab(Math.max(0,Math.min(TABS-1,cur+(dx<0?1:-1))))},{passive:true});
 function res(q,msg){const r=find(q);$("#smsg").textContent=msg||"";$("#sres").innerHTML=q.trim()?(r.length?r.map(f=>`<button class="hit" data-id="${f.id}">${cover(f,0)}<span><b>${esc(f.titel)}</b><br><span class="muted">${esc(f.format)}${f.jahr?", "+f.jahr:""}</span><br>${f.lent?`<span class="ln">Im Besitz, verliehen an ${esc(f.lent.an)}</span>`:'<span class="ok">Im Regal</span>'}</span></button>`).join(""):'<p class="no"><b>Nicht im Regal.</b> Kein ähnlicher Titel gefunden.</p>'):"";
  document.querySelectorAll(".hit").forEach(b=>b.onclick=()=>openDet(+b.dataset.id))}
@@ -1155,7 +1176,7 @@ function introStart(){if(RM||SET.intro===false)return;introOn=true;prepDash();
  A.push(wm.animate([{opacity:1},{opacity:0}],{duration:300,delay:T0+1220,fill:"forwards",composite:"replace"}));
  A.push(v.animate([{transform:"scale(1)"},{transform:"scale(11)"}],{duration:640,delay:T0+1760,easing:"cubic-bezier(.6,0,.4,1)",fill:"forwards",composite:"replace"}));
  const last=d.animate([{opacity:1},{opacity:0}],{duration:400,delay:T0+2050,easing:"ease-in",fill:"forwards"});A.push(last);
- SND.vault(T0);const end=()=>{if(!introOn)return;introOn=false;d.remove();setTimeout(()=>{if(cur===0)playDash()},450)};
+ SND.vault(T0);const end=()=>{if(!introOn)return;introOn=false;d.remove();setTimeout(()=>{if(cur===0)playDash()},450);setTimeout(tutAuto,2200)};
  last.onfinish=end;d.addEventListener("click",()=>{A.forEach(a=>{try{a.cancel()}catch(e){}});end()})}
 
 
@@ -1467,9 +1488,9 @@ function profLayout(){const o=$("#p3"),h=o.querySelector("h2");if(h)h.textConten
  ${ch("start","Startseite","Damit öffnet die App",[[0,"Dashboard"],[1,"Regal"],[2,"Filmabend"]],SET.start||0)}
  ${ch("font","Schriftgröße","",[["n","Normal"],["l","Groß"]],SET.font||"n")}
  ${ch("nw","Filmabend","Vorauswahl bei „Wer hat den Film noch nicht gesehen?“",W.map(x=>[x[1],x[0]]),SET.nw!=null?SET.nw:1)}
- </div><h2 style="margin-top:28px">Admineinstellungen</h2>`;
+ <div class="setb"><button class="sm" id="tutb" style="margin:0">Tutorial erneut ansehen</button></div></div><h2 style="margin-top:28px">Admineinstellungen</h2>`;
  if(pc){h.after(pw);pw.after(st)}else h.after(st);
- const sv=st.querySelector("#svol");if(sv){sv.oninput=()=>{SET.vol=+sv.value;saveSet()};sv.onchange=()=>SND.add()}
+ const tb=st.querySelector("#tutb");if(tb)tb.onclick=()=>tutStart();const sv=st.querySelector("#svol");if(sv){sv.oninput=()=>{SET.vol=+sv.value;saveSet()};sv.onchange=()=>SND.add()}
  st.querySelectorAll(".sw").forEach(b=>b.onclick=()=>{const k=b.dataset.k,on=!b.classList.contains("on");b.classList.toggle("on",on);b.setAttribute("aria-checked",on);SET[k]=on;saveSet();if(k==="seen")grid();if(on&&k==="vib")buzz(15)});
  st.querySelectorAll(".setc .chip").forEach(b=>b.onclick=()=>{const k=b.dataset.k;let v=b.dataset.v;if(k==="cols"||k==="start"||k==="nw")v=+v;SET[k]=v;saveSet();
   b.parentElement.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b));if(!RM){b.classList.remove("spr");void b.offsetWidth;b.classList.add("spr")}
@@ -1636,7 +1657,47 @@ const SND=(()=>{let ac=null,nb=null;const on=()=>SET.snd!==false&&(SET.vol==null
    tone(1568,1.2,{v:.09,at:D+.25});tone(2349,1,{v:.05,at:D+.27});tone(3136,.7,{v:.025,at:D+.29})},
   vault(T0){const c=ok();if(!c)return;const s=(T0+140)/1000;for(let i=0;i<12;i++)tone(2400,.015,{type:"square",v:.03,at:s+.05+i*.075,a:.001});
    tone(90,.25,{at:s+1,v:.18,to:55});noise(.12,{at:s+1,f:300,q:1,v:.1});noise(.75,{at:(T0+1120)/1000,ft:"lowpass",f:250,fto:900,v:.09,a:.15})}}})();
-document.addEventListener("pointerdown",e=>{if(e.target.closest("button,.tile"))SND.click()},{passive:true});
+
+
+
+/* ---------- v15: Tutorial ---------- */
+const TUT=[
+ {t:"Willkommen",x:"Hi, ich bin Ben, schön, dass du dabei bist! Ich zeig dir in einer Minute, was CineVault alles kann. Tippe einfach auf Weiter, wenn du so weit bist.",tab:0,sel:null},
+ {t:"Dashboard",x:"Das ist dein Dashboard. Oben siehst du, wie viele Filme in deinem Regal stehen. Darunter, wie viel davon du schon gesehen hast, und welche Filme gerade verliehen sind.",tab:0,sel:"#p0 .hero"},
+ {t:"Regal",x:"Im Regal findest du alle Filme, alphabetisch sortiert. Oben schaltest du zwischen Filmen und Serien um. Mit dem A-bis-Z-Knopf springst du direkt zu einem Buchstaben. Und wenn du ein Cover lange gedrückt hältst, bekommst du eine Vorschau.",tab:1,sel:"#gr .tile"},
+ {t:"Detailseite",x:"Tippst du ein Cover an, öffnet sich die Detailseite. Hier markierst du, ob du den Film gesehen hast, und kannst ihn verleihen. Wisch einfach nach links oder rechts zum nächsten Film.",tab:1,sel:"#det .seen",enter:()=>{const t=document.querySelector("#gr .tile");if(t)openDet(+t.dataset.id)},leave:()=>{$("#det").classList.remove("on")}},
+ {t:"Hab ich den schon?",x:"Mit dem Mikro fragst du die App: Hab ich den schon? Einfach antippen und den Titel sagen. Perfekt, wenn du im Laden vor dem Regal stehst.",tab:0,sel:"#mic",round:1},
+ {t:"Film hinzufügen",x:"Mit dem Plus fügst du neue Filme hinzu. Entweder suchst du den Titel, oder du scannst den Barcode auf der Hülle. Du kannst auch mehrere Filme direkt nacheinander eintragen.",tab:0,sel:"#plus",round:1},
+ {t:"Filmabend",x:"Ihr wisst nicht, was ihr schauen sollt? Beim Filmabend beantwortest du vier kurze Fragen, und CineVault würfelt euch einen passenden Film aus. Popcorn inklusive.",tab:2,sel:"#p2 .cover-page",enter:()=>{N.res=null;N.step=-1;night()}},
+ {t:"Freunde",x:"Unter Freunde siehst du die Regale der anderen. Gefällt dir ein Film, schickst du einfach eine Leihanfrage. Kommt eine Anfrage an dich, sagt dir ein roter Punkt Bescheid.",tab:3,sel:"#p5 .frc2",enter:()=>{if(FV){FV=null;friends()}}},
+ {t:"Profil",x:"In deinem Profil legst du deinen Namen, deine Farbe und dein Profilbild fest. Bei den Einstellungen passt du die App ganz nach deinem Geschmack an.",tab:4,sel:"#p3 .pcard"},
+ {t:"Viel Spaß!",x:"Das war's schon! Viel Spaß beim Stöbern, Sammeln und bei euren Filmabenden. Wir sehen uns im Regal!",tab:0,sel:null}];
+let TI=-1,TA=null;
+function tutAuto(){let d=null;try{d=localStorage.getItem("cinevault-tut")}catch(e){}if(!d&&!$("#tut"))tutStart()}
+function tutStart(){if($("#tut"))return;const o=document.createElement("div");o.id="tut";
+ o.innerHTML=`<div class="tspot none" style="left:50%;top:50%;width:0;height:0"></div><div class="twel"><img src="${$(".brand .bl").src}" alt=""><h3>Willkommen bei CineVault</h3><p class="muted" style="margin:0">Eine kurze Tour, etwa eine Minute. Mach am besten den Ton an.</p><button class="go" id="tgo">Tour starten</button><button class="sm" id="tno" style="margin-top:10px">Überspringen</button></div>`;
+ document.body.appendChild(o);if(!RM)o.querySelector(".twel").animate([{opacity:0,transform:"translateY(-46%) scale(.94)"},{opacity:1,transform:"translateY(-50%)"}],{duration:380,easing:"cubic-bezier(.3,1.3,.5,1)"});
+ $("#tgo").onclick=()=>{o.querySelector(".twel").remove();TA=new Audio();TA.preload="auto";tutGo(0)};$("#tno").onclick=tutEnd}
+function tutEnd(){const o=$("#tut");if(TA){TA.pause();TA=null}if(TI>=0&&TUT[TI]&&TUT[TI].leave)TUT[TI].leave();TI=-1;try{localStorage.setItem("cinevault-tut","1")}catch(e){}
+ if(o){o.animate([{opacity:1},{opacity:0}],{duration:250}).onfinish=()=>o.remove()}if(cur!==0)tab(0)}
+function tutGo(i){const o=$("#tut");if(!o)return;if(TI>=0&&TUT[TI].leave)TUT[TI].leave();if(i>=TUT.length){tutEnd();return}TI=i;const st=TUT[i];
+ if(cur!==st.tab)tab(st.tab);if(st.enter)st.enter();
+ let b=o.querySelector(".tbub");if(!b){b=document.createElement("div");b.className="tbub";o.appendChild(b);const sk=document.createElement("button");sk.className="tskip";sk.textContent="Überspringen";sk.onclick=tutEnd;o.appendChild(sk)}
+ const muted=SET.tutm===true;
+ b.innerHTML=`<h3>${esc(st.t)}</h3><p>${esc(st.x)}</p><div class="tnav"><div class="tdots">${TUT.map((_,k)=>`<i class="${k===i?"on":""}"></i>`).join("")}</div><button class="tsnd" aria-label="Ton an oder aus">${muted?'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4zM17 9l4 6M21 9l-4 6"/></svg>':'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4zM17 8a5 5 0 0 1 0 8M19.5 5.5a9 9 0 0 1 0 13"/></svg>'}</button>${i?'<button class="sm" id="tbk" style="margin:0;padding:10px 14px">Zurück</button>':""}<button id="tnx">${i===TUT.length-1?"Fertig":"Weiter"}</button></div>`;
+ $("#tnx").onclick=()=>tutGo(i+1);const bk=$("#tbk");if(bk)bk.onclick=()=>tutGo(i-1);
+ b.querySelector(".tsnd").onclick=()=>{SET.tutm=!(SET.tutm===true);saveSet();if(SET.tutm&&TA)TA.pause();tutGo(i)};
+ if(TA){TA.pause();if(!muted){TA.src=`audio/tut-${String(i+1).padStart(2,"0")}.mp3`;TA.volume=SET.vol!=null?SET.vol:.8;TA.play().catch(()=>{})}}
+ setTimeout(()=>tutPlace(st),st.enter||cur!==st.tab?420:120)}
+function tutPlace(st){const o=$("#tut");if(!o)return;const sp=o.querySelector(".tspot"),b=o.querySelector(".tbub");const el=st.sel?document.querySelector(st.sel):null;
+ if(!el){sp.classList.add("none");Object.assign(sp.style,{left:innerWidth/2+"px",top:innerHeight/2+"px",width:"0px",height:"0px"});b.style.top=Math.max(80,innerHeight/2-b.offsetHeight/2)+"px";return}
+ const r0=el.getBoundingClientRect();if(r0.top<70||r0.bottom>innerHeight-110){el.scrollIntoView({block:"center"});}
+ requestAnimationFrame(()=>{const r=el.getBoundingClientRect(),pad=8;sp.classList.remove("none");
+  Object.assign(sp.style,{left:(r.left-pad)+"px",top:(r.top-pad)+"px",width:(r.width+pad*2)+"px",height:(r.height+pad*2)+"px",borderRadius:st.round?"50%":"18px"});
+  const bh=b.offsetHeight;b.style.top=(r.top+r.height/2>innerHeight/2?Math.max(16,r.top-pad-bh-16):Math.min(innerHeight-bh-16,r.bottom+pad+16))+"px"})}
+(()=>{let sx=0;document.addEventListener("touchstart",e=>{if($("#tut .tbub"))sx=e.touches[0].clientX},{passive:true});document.addEventListener("touchend",e=>{if(!$("#tut .tbub"))return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>60)tutGo(TI+(dx<0?1:-1))},{passive:true})})();
+addEventListener("resize",()=>{if(TI>=0)tutPlace(TUT[TI])});
+if(SET.intro===false||RM)setTimeout(tutAuto,1800);
 
 load();all();introStart();setHH();if(SET.nw!=null)N.w=+SET.nw;tab(+(SET.start||0));addEventListener("load",moveInd);
 loadCovers().then(()=>{if(CV.size)all()});
