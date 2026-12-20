@@ -242,3 +242,7 @@ do $$ begin
     end if;
   end if;
 end $$;
+
+-- ---------- Zweites Profil ohne eigenes Konto (z. B. Nicole auf Bens Handy) ----------
+alter table public.profiles add column if not exists partner jsonb;
+grant update (partner) on public.profiles to authenticated;

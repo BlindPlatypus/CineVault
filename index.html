@@ -2044,6 +2044,30 @@ const _admV18=admin;admin=function(){_admV18();if(!CL.on||CL.role==="beobachter"
 if(/[?&]tab=3\b/.test(location.search)){setTimeout(()=>tab(3),300);history.replaceState(null,"",location.pathname)}
 if("serviceWorker"in navigator)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.cv==="tab"){tab(e.data.tab);clKick()}});
 
+/* ---------- v19: Zweites Profil ohne eigenes Konto ---------- */
+const _applyV19=clApplyProf;clApplyProf=function(){_applyV19();const own=CL.prof.find(p=>p.id===CL.coll)||CL.mine,ob=CL.prof.find(p=>p.role==="beobachter"&&p.coll===CL.coll);
+ if(!ob&&own&&own.partner&&own.partner.name){const pa=own.partner;S.prof.n={name:pa.name,color:pa.color||"#ff6b6b",img:pa.img||""};SET.solo=false;saveSet();document.documentElement.classList.remove("solo")}};
+const _setProfV19=setProf;setProf=function(w,o){_setProfV19(w,o);if(CL.on&&w==="n"&&ME==="b")clPartnerSave(o)};
+async function clPartnerSave(o){try{const own=CL.mine,pa=Object.assign({},own.partner||{},{name:P("n").name,color:P("n").color,img:P("n").img});
+ if(o&&o.img&&o.img.startsWith("data:")){const b=await (await fetch(o.img)).blob();const{error}=await CL.sb.storage.from("avatars").upload(`${CL.me.id}/partner.jpg`,b,{upsert:true,contentType:b.type||"image/jpeg"});if(error)throw error;
+  pa.img=`${SBURL}/storage/v1/object/public/avatars/${CL.me.id}/partner.jpg?v=${Date.now()}`;S.prof.n.img=pa.img;save0()}
+ await qq(CL.sb.from("profiles").update({partner:pa}).eq("id",CL.me.id));own.partner=pa}catch(e){console.warn(e);clToast("Das Profil konnte nicht gespeichert werden.")}}
+async function clPartnerSet(pa){try{await qq(CL.sb.from("profiles").update({partner:pa}).eq("id",CL.me.id));CL.mine.partner=pa;if(!pa)CL.sb.storage.from("avatars").remove([`${CL.me.id}/partner.jpg`]).then(()=>{},()=>{});clApplyProf();save0();all();admin()}catch(e){console.warn(e);clToast("Das hat nicht geklappt.")}}
+const _admV19=admin;admin=function(){_admV19();if(!CL.on||ME!=="b"||CL.prof.some(p=>p.role==="beobachter"&&p.coll===CL.coll))return;
+ const mine=document.querySelector("#p3 .pcard");if(!mine)return;const card=mine.closest(".card");const pa=CL.mine.partner;const d=document.createElement("div");d.className="card";d.style.marginTop="12px";
+ if(!pa){d.innerHTML=`<b>Zweites Profil</b><p class="muted" style="margin:6px 0 10px;font-size:.88rem">Für jemanden, der bei dir mitschaut und kein eigenes Konto braucht, zum Beispiel deine Partnerin. Sie bekommt einen eigenen Gesehen-Kreis.</p><input type="text" id="paN" placeholder="Name" autocomplete="off"><button class="go" id="paAdd">Profil anlegen</button>`;
+  card.after(d);$("#paAdd").onclick=()=>{const n=$("#paN").value.trim();if(!n)return $("#paN").focus();SND.yes();clPartnerSet({name:n,color:"#ff6b6b",img:""})};return}
+ const p=P("n");
+ d.innerHTML=`<b>Zweites Profil</b><div class="pcard"><div class="pbig" style="--pc:${p.color}">${p.img?`<img src="${p.img}" alt="">`:esc((p.name||"?")[0].toUpperCase())}</div><div style="flex:1;min-width:0"><input type="text" value="${esc(p.name)}" id="paname" aria-label="Name" style="margin:0"><div class="pcol">${PCOLS.map(c=>`<button data-c="${c}" class="${c===p.color?"on":""}" style="background:${c}" aria-label="Farbe"></button>`).join("")}</div></div></div>
+ <div class="prow"><button class="sm" id="paup">Profilbild hochladen</button>${p.img?'<button class="sm" id="padel">Foto entfernen</button>':""}<button class="sm" id="parm">Profil entfernen</button></div><input type="file" id="pafile" accept="image/*" hidden>`;
+ card.after(d);
+ $("#paname").oninput=e=>{const b=d.querySelector(".pbig");if(!P("n").img)b.textContent=(e.target.value.trim()||"?")[0].toUpperCase()};
+ $("#paname").onchange=e=>{const v=e.target.value.trim();if(v)setProf("n",{name:v})};
+ d.querySelectorAll(".pcol button").forEach(b=>b.onclick=()=>{setProf("n",{color:b.dataset.c});admin()});
+ $("#paup").onclick=()=>$("#pafile").click();$("#pafile").onchange=e=>{const f=e.target.files[0];if(f)openCrop(f,"n")};
+ const dl=$("#padel");if(dl)dl.onclick=()=>{setProf("n",{img:""});admin()};
+ $("#parm").onclick=()=>{if(confirm(`Profil von ${p.name} entfernen? Die Gesehen-Markierungen bleiben erhalten.`))clPartnerSet(null)}};
+
 load();all();introStart();setHH();if(SET.nw!=null)N.w=+SET.nw;tab(+(SET.start||0));addEventListener("load",moveInd);
 loadCovers().then(()=>{if(CV.size)all();clInit()});
 if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
