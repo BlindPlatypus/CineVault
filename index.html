@@ -2004,6 +2004,46 @@ const _frV17=friends;friends=function(){_frV17();if(!CL.on)return;const o=$("#p5
 /* Beobachter: Verleih ausblenden */
 const _odV17=openDet;openDet=function(id){_odV17(id);if(CL.role==="beobachter"){const h=[...document.querySelectorAll("#det h2")].find(x=>x.textContent==="Verleih");if(h)h.style.display="none"}};
 
+/* ---------- v18: Echtzeit und Push-Benachrichtigungen ---------- */
+const VAPID="BD5SdA7GWOmGCnkcXmvK0goi3IcyxhG-5tdKcUO4V0IUddCDnzQvqxdgu1WwhxF2SCu2rVZbiZtM9r_Pwe3KtJQ";
+let kickT=0;const clKick=()=>{clearTimeout(kickT);kickT=setTimeout(clTick,400)};
+function clRT(){if(CL.rt||!CL.on||!CL.sb.channel)return;
+ CL.rt=CL.sb.channel("cv-live")
+  .on("postgres_changes",{event:"*",schema:"public",table:"films"},p=>{const o=(p.new&&p.new.owner)||(p.old&&p.old.owner);if(o!==CL.coll)CL.frT=0;clKick()})
+  .on("postgres_changes",{event:"*",schema:"public",table:"requests"},()=>clKick())
+  .subscribe()}
+const _visitV18=clVisit;clVisit=function(){_visitV18();clRT()};
+function clPush(id){if(CL.on&&id&&CL.sb.functions)CL.sb.functions.invoke("push",{body:{id:+id}}).then(()=>{},()=>{})}
+/* Anfrage senden: mit Push */
+REQ.add=function(k){_reqAddV17.call(this,k);if(CL.on&&!CL.outs.has(k)){const[to,id]=k.split(":");CL.outs.set(k,{st:"open",reason:""});
+ CL.sb.from("requests").insert({film:+id-FOFF,from_user:CL.me.id,to_user:to}).select("id").single().then(({data,error})=>{if(error){console.warn(error);clToast("Die Anfrage konnte nicht gesendet werden.")}else{clAct("request");clPush(data.id)}})}return this};
+/* Antwort: mit Push */
+const _saveInV18=saveIn;saveIn=function(a){if(CL.on)a.forEach(r=>{const c=CL.inq.find(x=>x.id===r.id);if(c&&c.status==="open"&&r.status!=="open")setTimeout(()=>clPush(r.id),900)});return _saveInV18(a)};
+/* Benachrichtigungen ein/aus */
+const pushOk=()=>"serviceWorker"in navigator&&"PushManager"in window&&"Notification"in window;
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const b64u=s=>{const p="=".repeat((4-s.length%4)%4),b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(b,c=>c.charCodeAt(0))};
+async function pushSub(){try{if(!pushOk())return null;const r=await navigator.serviceWorker.getRegistration();return r?await r.pushManager.getSubscription():null}catch(e){return null}}
+async function pushOn(){const perm=await Notification.requestPermission();if(perm!=="granted")throw new Error(perm);
+ const reg=await navigator.serviceWorker.ready;let s=await reg.pushManager.getSubscription();if(!s)s=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(VAPID)});
+ const j=s.toJSON();await qq(CL.sb.from("push_subs").upsert({endpoint:j.endpoint,user_id:CL.me.id,sub:j},{onConflict:"endpoint"}))}
+async function pushOff(){const s=await pushSub();if(!s)return;await CL.sb.from("push_subs").delete().eq("endpoint",s.endpoint);await s.unsubscribe()}
+const _admV18=admin;admin=function(){_admV18();if(!CL.on||CL.role==="beobachter")return;const acc=$("#clout");if(!acc)return;
+ const c=document.createElement("div");c.className="card";c.style.marginTop="12px";
+ c.innerHTML=`<div class="setr" style="border:0;padding:0"><div>Benachrichtigungen<small>Bei neuen Leihanfragen und Antworten, auch wenn die App geschlossen ist</small></div><button class="sw" id="pushsw" role="switch" aria-checked="false" aria-label="Benachrichtigungen"></button></div><p class="muted" id="pushm" style="margin:8px 0 0;font-size:.82rem"></p>`;
+ acc.parentElement.before(c);const sw=c.querySelector("#pushsw"),m=c.querySelector("#pushm");
+ const set=on=>{sw.classList.toggle("on",on);sw.setAttribute("aria-checked",on)};
+ if(!pushOk()){sw.disabled=true;m.textContent=isIOS()&&!isStandalone()?"Auf dem iPhone geht das nur, wenn CineVault zum Home-Bildschirm hinzugefügt ist. Öffne die App dann von dort.":"Dieser Browser unterstützt keine Benachrichtigungen.";return}
+ if(Notification.permission==="denied"){sw.disabled=true;m.textContent="Benachrichtigungen sind für CineVault blockiert. Du kannst sie in den Browser- oder Handy-Einstellungen wieder erlauben.";return}
+ pushSub().then(s=>set(!!s));
+ sw.onclick=async()=>{const on=!sw.classList.contains("on");sw.disabled=true;m.textContent=on?"Wird eingeschaltet …":"";
+  try{if(on){await pushOn();set(true);m.textContent="Eingeschaltet. Du bekommst eine Nachricht, wenn jemand etwas von dir ausleihen möchte.";buzz(15)}else{await pushOff();set(false);m.textContent=""}}
+  catch(e){console.warn(e);set(false);m.textContent=/denied/.test(String(e&&e.message))?"Du hast die Benachrichtigungen nicht erlaubt.":"Das hat nicht geklappt. Versuch es später noch einmal."}
+  sw.disabled=false}};
+/* Aus einer Benachrichtigung geöffnet */
+if(/[?&]tab=3\b/.test(location.search)){setTimeout(()=>tab(3),300);history.replaceState(null,"",location.pathname)}
+if("serviceWorker"in navigator)navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.cv==="tab"){tab(e.data.tab);clKick()}});
+
 load();all();introStart();setHH();if(SET.nw!=null)N.w=+SET.nw;tab(+(SET.start||0));addEventListener("load",moveInd);
 loadCovers().then(()=>{if(CV.size)all();clInit()});
 if("serviceWorker"in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});

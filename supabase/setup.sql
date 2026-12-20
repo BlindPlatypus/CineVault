@@ -213,3 +213,32 @@ create policy s_del on storage.objects for delete to authenticated
 drop policy if exists s_sel on storage.objects;
 create policy s_sel on storage.objects for select to authenticated
   using (bucket_id in ('covers','avatars'));
+
+-- ---------- Push-Benachrichtigungen und Echtzeit ----------
+create table if not exists public.push_subs (
+  endpoint text primary key,
+  user_id uuid not null references public.profiles on delete cascade default auth.uid(),
+  sub jsonb not null,
+  created_at timestamptz default now()
+);
+alter table public.push_subs enable row level security;
+drop policy if exists ps_all on public.push_subs;
+create policy ps_all on public.push_subs for all to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+grant select, insert, update, delete on public.push_subs to authenticated;
+
+alter table public.requests add column if not exists pushed text default '';
+
+grant all on all tables in schema public to service_role;
+grant usage, select on all sequences in schema public to service_role;
+
+do $$ begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
+    if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and tablename = 'films') then
+      alter publication supabase_realtime add table public.films;
+    end if;
+    if not exists (select 1 from pg_publication_tables where pubname = 'supabase_realtime' and tablename = 'requests') then
+      alter publication supabase_realtime add table public.requests;
+    end if;
+  end if;
+end $$;
