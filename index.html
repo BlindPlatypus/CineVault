@@ -735,6 +735,12 @@ html.calm .si *,html.calm .si{animation:none!important}
 #crop2 .c2v img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;user-select:none;-webkit-user-drag:none;pointer-events:none}
 #crop2 input[type=range]{width:min(80vw,300px)}#crop2 .c2t{font-size:.84rem;text-align:center}#crop2 .row{display:flex;gap:10px;align-items:center}
 #boxov{z-index:60}
+#plus{position:relative;overflow:visible!important}
+.pdot{position:absolute;top:-2px;right:-2px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#ff3b4e;color:#fff;font:700 .7rem/20px Inter,sans-serif;text-align:center;box-shadow:0 0 0 2px #0c2a4a,0 3px 10px rgba(255,59,78,.5);pointer-events:none;animation:pdot 2.4s ease-in-out infinite}
+@keyframes pdot{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
+html.calm .pdot{animation:none}
+.bxo .tp{width:42px;aspect-ratio:2/3;flex:none!important;border-radius:5px;overflow:hidden;background:linear-gradient(160deg,#1e4a7a,#0d2240)}.bxo .tp img{width:100%;height:100%;object-fit:cover;display:block}
+#bxsug .bxs:first-of-type{border-top:0}
 </style>
 <script src="sb.js"></script>
 </head>
@@ -2324,16 +2330,6 @@ function boxSugs(){const B=boxes(),ign=new Set(SET.bxign||[]),g=new Map();
  return [...g].filter(([k,a])=>a.length>1&&!ign.has(k)).map(([k,a])=>{a.sort((x,y)=>(x.jahr||0)-(y.jahr||0));
   let p=a.map(f=>f.titel).reduce((x,y)=>{let i=0;while(i<x.length&&i<y.length&&x[i].toLowerCase()===y[i].toLowerCase())i++;return x.slice(0,i)});
   p=p.replace(/[\s:–\-]*\b([IVX]+|\d+)?[\s:–\-]*$/,"").trim()||a[0].titel;return{k,a,name:p+" – "+a[0].edition.trim()}})}
-const _admV21=admin;admin=function(){_admV21();if(CL.role==="beobachter")return;const o=$("#p3");if(!o||$("#bxcard"))return;const sg=boxSugs(),n=boxes().size;
- const c=document.createElement("div");c.className="card";c.id="bxcard";c.style.marginTop="12px";
- c.innerHTML=`<b>${BOXI} Boxen</b><p class="muted" style="margin:6px 0 10px;font-size:.86rem">${n?`${n} ${n===1?"Box":"Boxen"} in deinem Regal.`:"Noch keine Boxen angelegt."} Filme einer Box erscheinen im Regal als eine Kachel und werden zusammen verliehen.</p>
- ${sg.length?`<div class="lab">Erkannt</div>${sg.map((s,i)=>`<div class="bxs" data-i="${i}"><div class="bxsc">${boxCover("sg"+i,s.a.map(f=>Object.assign({},f,{box:{id:"sg"+i}})),0)}</div><div class="bxsm"><b>${esc(s.name)}</b><span class="muted">${s.a.map(f=>esc(f.titel)).join(" · ")}</span><div><button class="go" data-a="ok">Als Box anlegen</button><button class="sm" data-a="no">Ignorieren</button></div></div></div>`).join("")}`:""}
- <button class="sm" id="bxnew" style="margin-top:8px">Neue Box anlegen</button>`;
- const anchor=$("#clout")?$("#clout").closest(".card"):[...o.querySelectorAll("h2")].find(x=>x.textContent==="Admineinstellungen");if(anchor)anchor.before(c);else o.appendChild(c);
- $("#bxnew").onclick=()=>boxDialog({name:"",ids:[]});
- c.querySelectorAll(".bxs").forEach(r=>{const s=sg[+r.dataset.i];r.querySelector('[data-a="ok"]').onclick=()=>boxDialog({name:s.name,ids:s.a.map(f=>f.id),after:()=>{admin()}});
-  r.querySelector('[data-a="no"]').onclick=()=>{SET.bxign=(SET.bxign||[]).concat(s.k);saveSet();r.remove()}})};
-setTimeout(()=>{try{if(CL.role==="beobachter"||sessionStorage.getItem("cv-bxhint"))return;const n=boxSugs().length;if(n){sessionStorage.setItem("cv-bxhint","1");clToast(`${n} mögliche ${n===1?"Box":"Boxen"} erkannt. Du findest sie im Profil unter „Boxen“.`,6000)}}catch(e){}},6000);
 /* Beim Hinzufügen: Filmreihe als Box anbieten */
 const _adSV21=adSearch;adSearch=function(){_adSV21();const ok=$("#okb"),id=ADSESS.ids[ADSESS.ids.length-1];if(!ok||id==null||!tkey())return;const f=S.films.find(x=>x.id===id);if(!f||f.box||f.serie)return;
  (async()=>{try{const col=await boxColl([f]);if(!col||!$("#okb"))return;const j=await tm(`/collection/${col.id}`,{language:"de-DE"}),ids=new Set((j.parts||[]).map(p=>p.id));
@@ -2348,6 +2344,90 @@ const _dashV21=dash;dash=function(){_dashV21();const B=boxes();if(!B.size)return
 const _frV21=friends;friends=function(){_frV21();const B=boxes();if(!B.size)return;
  document.querySelectorAll("#p5 .rq[data-r]").forEach(c=>{const r=inReqs().find(x=>String(x.id)===c.dataset.r),f=r&&S.films.find(x=>x.id===r.film);
   if(f&&f.box&&B.has(f.box.id)){const t=c.querySelector(".rqt");if(t&&!t.querySelector(".bxr"))t.insertAdjacentHTML("beforeend",`<span class="bxr">${BOXI}aus der Box „${esc(boxName(B.get(f.box.id)))}“, Zusage verleiht die ganze Box</span>`)}})};
+
+/* ---------- v22: Boxen unter „Film hinzufügen“, Sammel-Einträge umwandeln, TMDB im Box-Dialog ---------- */
+const SEPRE=/\s\/\s|\s&\s|\b\d\s*[&+]\s*\d\b|\b[ivx]+\s*&\s*[ivx]+\b/i;
+function sammelSugs(){const B=boxes(),ign=new Set(SET.bxign||[]);
+ return S.films.filter(f=>!f.serie&&!(f.box&&B.has(f.box.id))&&!ign.has("s:"+f.id)&&(!f.imdb||f.imdb==="tt0000000")&&(SEPRE.test(f.titel)||BXRE.test(f.titel)||BXRE.test(f.edition||"")||(!f.jahr&&(f.min||0)>=170)))
+  .map(f=>({k:"s:"+f.id,f,name:f.titel,conv:1}))}
+const allSugs=()=>CL.role==="beobachter"?[]:boxSugs().concat(sammelSugs());
+function bxBadge(){const p=$("#plus");if(!p)return;const n=allSugs().length;let d=p.querySelector(".pdot");if(!n){if(d)d.remove();return}
+ if(!d){d=document.createElement("span");d.className="pdot";p.appendChild(d)}d.textContent=n}
+const _allV22=all;all=function(){_allV22();bxBadge()};
+/* TMDB-Hilfen */
+async function tmdbMovie(id){const j=await tm(`/movie/${id}`,{language:"de-DE",append_to_response:"credits,release_dates"});
+ const de=((j.release_dates||{}).results||[]).find(r=>r.iso_3166_1==="DE");let fsk=null;if(de)for(const r of de.release_dates){const v=fskOf(r.certification);if(v!=null){fsk=v;break}}
+ return{titel:j.title,orig:j.original_title,jahr:+(j.release_date||"").slice(0,4)||null,regie:((j.credits||{}).crew||[]).filter(c=>c.job==="Director").map(c=>c.name).join(", "),genres:(j.genres||[]).map(g=>g.name in GMT?GMT[g.name]:g.name).filter(Boolean),min:j.runtime||0,fsk,desc:(j.overview||"").trim(),imdb:j.imdb_id||"",poster:j.poster_path,tmdb:{t:"movie",id:j.id}}}
+const tItem=r=>({id:r.id,title:r.title||r.name,year:(r.release_date||"").slice(0,4),poster:r.poster_path||"",on:false});
+async function boxGuess(f){const out={items:[],coll:null};
+ const parts=f.titel.split(/\s+\/\s+/);if(parts.length>1){for(const p of parts){try{const j=await tm("/search/movie",{query:p,language:"de-DE"});if(j.results&&j.results[0])out.items.push(tItem(j.results[0]))}catch(e){}}if(out.items.length)return out}
+ const vs=[];[f.orig,f.titel].filter(Boolean).forEach(s=>{const c=s.replace(/\b(die|the)?\s*(collection|box|trilogie|saga|filmreihe)\b/ig,"").replace(/\b(vol\.?|teil)?\s*([ivx]+|\d+)\s*(&|\+|und)\s*([ivx]+|\d+)\b/ig,"").trim();
+  vs.push(c,c.split(/\s*[:–(]\s*|\s-\s/)[0],c.split(/\s+/).slice(0,3).join(" "),c.split(/\s+/).slice(0,2).join(" "))});
+ for(const q of [...new Set(vs.map(x=>x.trim()).filter(x=>x.length>2))]){try{const j=await tm("/search/collection",{query:q,language:"de-DE"}),c=(j.results||[])[0];
+  if(c){const d=await tm(`/collection/${c.id}`,{language:"de-DE"});const ps=(d.parts||[]).filter(p=>p.release_date).sort((a,b)=>a.release_date.localeCompare(b.release_date));
+   if(ps.length>1){out.coll={id:c.id,name:d.name||c.name,poster:d.poster_path||c.poster_path};out.items=ps.map(tItem);return out}}}catch(e){}}
+ const am=f.titel.split(/\s+&\s+/);if(am.length>1)for(const p of am){try{const j=await tm("/search/movie",{query:p,language:"de-DE"});if(j.results&&j.results[0])out.items.push(tItem(j.results[0]))}catch(e){}}
+ return out}
+/* Box-Dialog mit TMDB-Suche und Umwandeln */
+function boxDialog(o){let ov=$("#boxov");if(!ov){ov=document.createElement("div");ov.id="boxov";ov.className="ov";document.body.appendChild(ov)}ov.classList.add("on");ov.scrollTop=0;
+ const sel=new Set(o.ids||[]),top=new Set([...(o.cand||[]),...(o.ids||[])]),T=new Map(),conv=o.conv||null;let q="",tq="",coll=null,fmt=conv?conv.format:((S.films.find(f=>sel.has(f.id))||{}).format||"Blu-ray"),tT=0;
+ const own=id=>S.films.find(f=>f.tmdb&&f.tmdb.t==="movie"&&f.tmdb.id===id&&f!==conv);
+ ov.innerHTML=`<h2 style="margin-top:4px">${conv?"In Box umwandeln":o.bid?"Box bearbeiten":"Box anlegen"}</h2>
+ <p class="muted" style="margin:0 0 12px;font-size:.88rem">${conv?`Der Eintrag „${esc(conv.titel)}“ wird durch die einzelnen Filme ersetzt. Format, Barcode, Verleih und Gesehen-Markierungen werden übernommen.`:"Die Filme bleiben einzeln gezählt. Im Regal erscheinen sie als eine Kachel, verliehen wird immer die ganze Box."}</p>
+ <input type="text" id="bxnm" placeholder="Name der Box" value="${esc(o.name||"")}" autocomplete="off">
+ <div class="lab" style="margin-top:6px">Filme bei TMDB suchen</div><input type="search" id="bxtq" placeholder="Filmtitel" autocomplete="off" enterkeyhint="search"><div id="bxtl"></div>
+ <div id="bxfmt" class="setc" style="margin:4px 0 10px;display:none"></div>
+ <div class="lab" style="margin-top:10px">Aus deinem Regal</div><input type="search" id="bxq" placeholder="Filme aus deinem Regal suchen" autocomplete="off"><div id="bxl"></div>
+ <button class="go" id="bxgo" style="margin-top:12px"></button>${o.bid?'<button class="sm" id="bxdel" style="margin-top:12px">Box auflösen</button>':""}<div class="dbar"><button class="dclose" id="bxx">${XSVG}Schließen</button></div>`;
+ const newN=()=>[...T.values()].filter(t=>t.on&&!own(t.id)).length;
+ const upd=()=>{const n=sel.size+[...T.values()].filter(t=>t.on&&!sel.has((own(t.id)||{}).id)).length,g=$("#bxgo");g.disabled=n<2;g.textContent=n<2?"Mindestens 2 Filme wählen":`${conv?"Umwandeln":o.bid?"Speichern":"Box anlegen"} · ${n} Filme`;
+  const fb=$("#bxfmt");fb.style.display=newN()&&!conv?"flex":"none";fb.innerHTML=newN()&&!conv?`<span class="muted" style="width:100%;font-size:.8rem">Format der neuen Filme</span>`+["Blu-ray","4K UHD","DVD","3D"].map(x=>`<button class="chip ${x===fmt?"on":""}" data-f="${x}">${x}</button>`).join(""):"";
+  fb.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{fmt=c.dataset.f;upd()})};
+ const renderT=(msg)=>{const l=$("#bxtl"),A=[...T.values()];
+  l.innerHTML=(msg?`<p class="muted" style="font-size:.86rem">${msg}</p>`:"")+A.map(t=>{const ow=own(t.id);return `<button class="bxo ${t.on?"on":""}" data-t="${t.id}"><span class="tp">${t.poster?`<img loading="lazy" alt="" src="https://image.tmdb.org/t/p/w92${esc(t.poster)}">`:""}</span><span><b>${esc(t.title)}</b><br><span class="muted">${t.year||""}${ow?" · schon im Regal":""}</span></span><i class="ck"></i></button>`}).join("");
+  l.querySelectorAll(".bxo").forEach(b=>b.onclick=()=>{const t=T.get(+b.dataset.t);t.on=!t.on;const ow=own(t.id);if(ow){t.on?sel.add(ow.id):sel.delete(ow.id)}b.classList.toggle("on",t.on);buzz(8);upd()})};
+ const render=()=>{const B=boxes(),nq=norm(q);let L=S.films.filter(f=>f!==conv&&(!f.box||f.box.id===o.bid||!B.has(f.box.id)));
+  L=nq?L.filter(f=>norm(f.titel+" "+(f.orig||"")).includes(nq)):L.filter(f=>top.has(f.id)||sel.has(f.id));
+  L.sort((a,b)=>(sel.has(b.id)-sel.has(a.id))||((a.jahr||0)-(b.jahr||0)));
+  const l=$("#bxl");l.innerHTML=L.slice(0,60).map(f=>`<button class="bxo ${sel.has(f.id)?"on":""}" data-id="${f.id}">${cover({...f,lent:null},0)}<span><b>${esc(f.titel)}</b><br><span class="muted">${f.jahr||""}${f.edition?" · "+esc(f.edition):""}</span></span><i class="ck"></i></button>`).join("")||`<p class="muted" style="font-size:.86rem">${nq?"Kein Treffer.":"Suche oben nach Filmen, die schon im Regal stehen."}</p>`;
+  l.querySelectorAll(".bxo").forEach(b=>b.onclick=()=>{const id=+b.dataset.id;sel.has(id)?sel.delete(id):sel.add(id);b.classList.toggle("on");top.add(id);buzz(8);upd()})};
+ $("#bxx").onclick=()=>ov.classList.remove("on");$("#bxq").oninput=e=>{q=e.target.value;render()};
+ const tsearch=async()=>{const v=tq.trim();if(!v)return;if(!tkey()){renderT("Trage zuerst im Profil den TMDB-Schlüssel ein.");return}renderT("Suche …");
+  try{const j=await tm("/search/movie",{query:v,language:"de-DE"});[...T.keys()].forEach(k=>{if(!T.get(k).on)T.delete(k)});(j.results||[]).slice(0,8).forEach(r=>{if(!T.has(r.id))T.set(r.id,tItem(r))});renderT(T.size?"":"Kein Treffer.")}catch(e){renderT("Keine Verbindung zu TMDB.")}};
+ $("#bxtq").oninput=e=>{tq=e.target.value;clearTimeout(tT);tT=setTimeout(tsearch,450)};$("#bxtq").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();clearTimeout(tT);tsearch();e.target.blur()}};
+ $("#bxgo").onclick=async()=>{const g=$("#bxgo");if(g.disabled)return;g.disabled=true;g.textContent="Speichere …";const nm=$("#bxnm").value.trim()||"Box",bid=o.bid||("b"+Date.now().toString(36));
+  try{const add=[...T.values()].filter(t=>t.on&&!own(t.id)),made=[];
+   for(const t of add){let d;try{d=await tmdbMovie(t.id)}catch(e){d={titel:t.title,orig:"",jahr:+t.year||null,regie:"",genres:[],min:0,fsk:null,desc:"",imdb:"",poster:t.poster,tmdb:{t:"movie",id:t.id}}}
+    const base=conv||{format:fmt,edition:"",steel:0,barcode:"",ich:0,nic:0,lent:null,added:Date.now()};
+    const f={id:nid++,titel:d.titel,orig:d.orig||"",imdb:d.imdb||"",jahr:d.jahr,regie:d.regie,genres:d.genres,min:d.min,fsk:d.fsk,format:base.format||"Blu-ray",edition:base.edition||"",steel:base.steel||0,barcode:base.barcode||"",ich:base.ich||0,nic:base.nic||0,lent:base.lent?Object.assign({},base.lent):null,serie:0,tmdb:d.tmdb,added:base.added||Date.now()};
+    if(d.desc)f.desc=d.desc;S.films.push(f);made.push([f,d.poster]);sel.add(f.id)}
+   if(conv){S.films=S.films.filter(f=>f!==conv);sel.forEach(id=>{const f=S.films.find(x=>x.id===id);if(f&&conv.lent&&!f.lent)f.lent=Object.assign({},conv.lent)})}
+   const cvv=(S.films.find(f=>f.box&&f.box.id===bid&&f.box.cv)||{box:{}}).box.cv;S.films.forEach(f=>{if(f.box&&f.box.id===bid&&!sel.has(f.id))delete f.box});
+   S.films.filter(f=>sel.has(f.id)).sort((a,b)=>(a.jahr||0)-(b.jahr||0)||norm(a.titel).localeCompare(norm(b.titel),"de",{numeric:true})).forEach((f,i)=>{f.box={id:bid,name:nm,n:i+1};if(cvv)f.box.cv=cvv});
+   boxNorm();save();
+   await Promise.all(made.map(([f,p])=>p?Promise.race([setPoster(f,p,"","auto"),sleep(8000)]).catch(()=>{}):null));
+   const bp=o.poster||(coll&&coll.poster);if(bp&&!cvv){try{const r=await fetch("https://image.tmdb.org/t/p/w342"+bp);if(r.ok)await setBoxCover(bid,await r.blob())}catch(e){}}
+   save();ov.classList.remove("on");SND.yes();buzz([15,30,15]);all();if(o.after)o.after(bid);else openBox(bid)}
+  catch(e){console.warn(e);g.disabled=false;upd();clToast("Die Box konnte nicht gespeichert werden.")}};
+ const del=$("#bxdel");if(del)del.onclick=()=>{if(!confirm("Box auflösen? Die Filme bleiben einzeln im Regal."))return;S.films.forEach(f=>{if(f.box&&f.box.id===o.bid)delete f.box});ov.classList.remove("on");save();all();closeDet()};
+ render();upd();
+ if(conv){if(!tkey()){renderT("Für Vorschläge brauchst du den TMDB-Schlüssel. Du kannst unten auch Filme aus dem Regal wählen.");return}renderT("Suche passende Filme …");
+  boxGuess(conv).then(r=>{coll=r.coll;r.items.forEach(t=>{const ow=own(t.id);t.on=!ow;T.set(t.id,t)});if(coll&&(!o.name||o.name===conv.titel)){}renderT(r.items.length?(coll?`Gefunden: ${esc(coll.name)}. Hake ab, was nicht in deiner Box ist.`:"Vorschläge. Hake ab, was nicht in deiner Box ist."):"Keine Vorschläge gefunden. Suche die Filme oben selbst.");upd()}).catch(()=>renderT("Keine Verbindung zu TMDB."))}
+ else renderT("")}
+/* Erkannte Boxen auf der Seite „Film hinzufügen“ */
+function renderBxSug(){const o=$("#addov");if(!o||!o.classList.contains("on")||(AD&&AD.edit)||CL.role==="beobachter")return;let w=$("#bxsug");const adr=$("#adr");if(!adr)return;
+ if(!w){w=document.createElement("div");w.id="bxsug";adr.after(w)}const sg=allSugs();
+ w.innerHTML=`<div class="lab" style="margin-top:18px">${sg.length?`Erkannte Boxen · ${sg.length}`:"Boxen"}</div>${sg.map((s,i)=>`<div class="bxs" data-i="${i}"><div class="bxsc">${s.conv?cover({...s.f,lent:null},0):boxCover("sg"+i,s.a.map(f=>Object.assign({},f,{box:{id:"sg"+i}})),0)}</div><div class="bxsm"><b>${esc(s.name)}</b><span class="muted">${s.conv?"Ein Eintrag für mehrere Filme":s.a.map(f=>esc(f.titel)).join(" · ")}</span><div><button class="go" data-a="ok">${s.conv?"In Box umwandeln":"Als Box anlegen"}</button><button class="sm" data-a="no">Ignorieren</button></div></div></div>`).join("")}
+ <button class="sm" id="bxnew" style="margin-top:10px">Neue Box anlegen</button>`;
+ const after=()=>{renderBxSug();bxBadge();clToast("Box angelegt.")};
+ $("#bxnew").onclick=()=>boxDialog({name:"",ids:[],after});
+ w.querySelectorAll(".bxs").forEach(r=>{const s=sg[+r.dataset.i];
+  r.querySelector('[data-a="ok"]').onclick=()=>s.conv?boxDialog({conv:s.f,name:s.f.titel,after}):boxDialog({name:s.name,ids:s.a.map(f=>f.id),after});
+  r.querySelector('[data-a="no"]').onclick=()=>{SET.bxign=(SET.bxign||[]).concat(s.k);saveSet();bxBadge();if(RM){renderBxSug();return}r.animate([{opacity:1},{opacity:0,transform:"translateX(-30px)"}],{duration:260,easing:"ease-in"}).onfinish=renderBxSug}})}
+const _adSV22=adSearch;adSearch=function(){_adSV22();renderBxSug()};
+/* Detailseite: Sammel-Eintrag umwandeln */
+const _odV22=openDet;openDet=function(id){_odV22(id);const b=$("#mkbox");if(!b)return;const s=sammelSugs().find(x=>x.f.id===id)||((f=>f&&!f.serie&&(!f.imdb||f.imdb==="tt0000000")&&(SEPRE.test(f.titel)||BXRE.test(f.titel))?{f}:null)(S.films.find(x=>x.id===id)));
+ if(s){b.textContent="In Box umwandeln";b.onclick=()=>boxDialog({conv:s.f,name:s.f.titel})}};
 
 load();all();introStart();setHH();if(SET.nw!=null)N.w=+SET.nw;tab(+(SET.start||0));addEventListener("load",moveInd);
 loadCovers().then(()=>{if(CV.size)all();clInit()});
