@@ -1952,7 +1952,7 @@ async function clStart(u){if(CL.loading||CL.on)return;CL.loading=true;CL.me=u;CL
  finally{CL.loading=false}}
 const save0=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 
-async function clProfiles(){CL.prof=await qq(CL.sb.from("profiles").select("id,email,name,color,img,role,coll,last_seen,created_at"));CL.mine=CL.prof.find(p=>p.id===CL.me.id)||null}
+async function clProfiles(){const F="id,email,name,color,img,role,coll,last_seen,created_at";let r=await CL.sb.from("profiles").select(F+",partner");if(r.error){if(/partner/i.test(r.error.message||"")){CL.noPartner=true;r=await CL.sb.from("profiles").select(F)}if(r.error)throw r.error}CL.prof=r.data;CL.mine=CL.prof.find(p=>p.id===CL.me.id)||null}
 function clApplyProf(){const own=CL.prof.find(p=>p.id===CL.coll)||CL.mine,ob=CL.prof.find(p=>p.role==="beobachter"&&p.coll===CL.coll);
  const pp=p=>({name:p.name||"?",color:p.color||"#f2c14e",img:p.img||""});
  S.prof={b:pp(own),n:ob?pp(ob):{name:"–",color:"#556",img:""}};
