@@ -759,6 +759,8 @@ html.calm .pdot{animation:none}
 .cmr{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.cmc{width:54px;flex:none}.cmm{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.cmm .muted{font-size:.8rem}
 .cmb{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.cmb .sm{margin:0}.cmd{color:#8ff0cf;font-size:.86rem}.cmr.dn{opacity:.6}
 #chksum{z-index:62}
+.dmid b{max-width:84px;text-align:center;line-height:1.05;overflow-wrap:anywhere;font-size:1.45rem}.dmid b.lg1{font-size:1.15rem}.dmid b.lg2{font-size:.95rem}
+details.stx .dir,details.stx .row{padding-right:64px}
 </style>
 <script src="sb.js"></script>
 </head>
@@ -2187,7 +2189,7 @@ function statHTML(){const A=S.films,F=A.filter(f=>!f.serie),Ser=A.filter(f=>f.se
  <section class="stc2">${h("clock","Gesamte Laufzeit")}<div class="rt3"><div><b data-cn="${mins}">${fmtN(mins)}</b><small>Minuten</small></div><div><b data-cn="${Math.round(mins/60)}">${fmtN(Math.round(mins/60))}</b><small>Stunden</small></div><div><b data-cn="${Math.round(mins/1440)}">${fmtN(Math.round(mins/1440))}</b><small>Tage</small></div></div>
  <p class="muted rtn">So lange würde es dauern, alle ${Ser.length?"Filme und Serien":"Filme"} am Stück zu schauen.${Ser.length?" Serien zählen mit der Länge, die bei ihnen eingetragen ist.":""}</p></section>
  <section class="stc2">${h("cal","Filme pro Jahrzehnt")}${dec.map(x=>`<div class="row"><span class="l">${esc(x[0])}</span><div class="bar"><i style="width:${x[1]/mx*100}%"></i></div><span class="v">${x[1]}</span></div>`).join("")||'<p class="muted">Keine Jahresangaben.</p>'}</section>
- <section class="stc2">${h("mask","Top Genres")}${top.length?`<div class="gwrap"><div class="dwrap">${donut(top)}<div class="dmid"><b>${all.length}</b><small>Genres</small></div></div><div class="glg">${top.map(g=>`<div><i style="background:${g[2]}"></i><span>${esc(g[0])}</span><b>${Math.round(g[1]/tot*100)} %</b></div>`).join("")}</div></div>`:'<p class="muted">Keine Genres.</p>'}</section>
+ <section class="stc2">${h("mask","Top Genres")}${top.length?`<div class="gwrap"><div class="dwrap">${donut(top)}<div class="dmid"><b class="${top[0][0].length>11?"lg2":top[0][0].length>7?"lg1":""}">${esc(top[0][0])}</b><small>${Math.round(top[0][1]/tot*100)} %</small></div></div><div class="glg">${top.map(g=>`<div><i style="background:${g[2]}"></i><span>${esc(g[0])}</span><b>${Math.round(g[1]/tot*100)} %</b></div>`).join("")}</div></div>`:'<p class="muted">Keine Genres.</p>'}</section>
  <section class="stc2">${h("clap","Top Regie")}<p class="muted" style="margin:-4px 0 4px;font-size:.82rem">Antippen für das Regal</p>${dir.map(d=>`<button class="dir" data-r="${esc(d[0])}"><span>${esc(d[0])}</span><b>${d[1]}</b></button>`).join("")}</section>`}
 function statPlay(d){if(RM)return;d.querySelectorAll("[data-cn]").forEach(el=>{el.dataset.n=el.dataset.cn;countUp(el,1100)});
  d.querySelectorAll(".bar i").forEach((i,k)=>i.animate([{transform:"scaleX(0)"},{transform:"none"}],{duration:900,delay:k*50,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"}));
