@@ -1830,7 +1830,8 @@ async function clInit(){if(!window.supabase||/[?&]local\b/.test(location.search)
 async function clStart(u){if(CL.loading||CL.on)return;CL.loading=true;CL.me=u;CL.sess=true;
  try{
   await clProfiles();
-  if(!CL.mine){loginShow("Dein Konto konnte nicht eingerichtet werden. Frag Ben nach einer neuen Einladung.");await CL.sb.auth.signOut();return}
+  if(!CL.mine){const r=await CL.sb.rpc("claim_profile");if(!r.error)await clProfiles();
+   if(!CL.mine){const ni=r.error&&/NOT_INVITED/.test(r.error.message||"");await CL.sb.auth.signOut();CL.sess=false;loginShow(ni?"Für diese E-Mail gibt es keine Einladung. Frag Ben nach einer Einladung.":"Dein Konto konnte nicht eingerichtet werden. Ist das Datenbank-Skript ausgeführt?");return}}
   CL.role=CL.mine.role;CL.coll=CL.mine.coll;ME=CL.role==="beobachter"?"n":"b";
   document.documentElement.classList.toggle("beob",CL.role==="beobachter");
   if(location.hash&&/access_token|type=/.test(location.hash))history.replaceState(null,"",location.pathname+location.search);
@@ -1847,7 +1848,9 @@ async function clStart(u){if(CL.loading||CL.on)return;CL.loading=true;CL.me=u;CL
   if(!fresh&&S.pend)clFlush();
   await clFriends();await clReqs(true);
   clVisit();all();if(CL.wasGate)setTimeout(tutAuto,900);
- }catch(e){console.warn(e);clToast("Keine Verbindung zur Cloud. Du siehst den letzten Stand.");setTimeout(()=>{CL.loading=false;if(!CL.on)clStart(u)},20000)}
+ }catch(e){console.warn(e);const m=String((e&&(e.code||""))+" "+(e&&e.message||""));
+  if(/PGRST20|42P01|42883|does not exist|Could not find/i.test(m))clToast("Die Datenbank ist noch nicht eingerichtet. Führe in Supabase das Skript setup.sql aus.",9000);
+  else clToast("Keine Verbindung zur Cloud. Du siehst den letzten Stand."+(m.trim()?" ("+m.trim().slice(0,80)+")":""),7000);setTimeout(()=>{CL.loading=false;if(!CL.on)clStart(u)},20000)}
  finally{CL.loading=false}}
 const save0=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 

@@ -77,34 +77,54 @@ drop trigger if exists requests_touch on public.requests;
 create trigger requests_touch before update on public.requests for each row execute function public.touch();
 
 -- Neue Anmeldung: der allererste Nutzer wird Admin, alle anderen brauchen eine Einladung (7 Tage gültig).
-create or replace function public.handle_new_user() returns trigger
+create or replace function public.create_profile(uid uuid, mail text) returns void
 language plpgsql security definer set search_path = public as $$
 declare inv invites; cnt int;
 begin
+  if exists (select 1 from profiles where id = uid) then return; end if;
   select count(*) into cnt from profiles;
   if cnt = 0 then
     insert into profiles (id, email, name, role, coll)
-    values (new.id, new.email, initcap(split_part(new.email, '@', 1)), 'admin', new.id);
-    return new;
+    values (uid, mail, initcap(split_part(mail, '@', 1)), 'admin', uid);
+    return;
   end if;
   select * into inv from invites
-   where lower(email) = lower(new.email) and created_at > now() - interval '7 days';
+   where lower(email) = lower(mail) and created_at > now() - interval '7 days';
   if not found then
     raise exception 'CV_NOT_INVITED';
   end if;
   insert into profiles (id, email, name, color, role, coll)
-  values (new.id, new.email,
-          coalesce(nullif(inv.name, ''), initcap(split_part(new.email, '@', 1))),
+  values (uid, mail,
+          coalesce(nullif(inv.name, ''), initcap(split_part(mail, '@', 1))),
           (array['#4b8ef0','#3cc9a0','#b46cff','#ff9a3c','#ff6b6b'])[1 + floor(random() * 5)::int],
           inv.role,
-          case when inv.role = 'beobachter' then coalesce(inv.coll, inv.invited_by) else new.id end);
+          case when inv.role = 'beobachter' then coalesce(inv.coll, inv.invited_by) else uid end);
   delete from invites where email = inv.email;
+end $$;
+revoke execute on function public.create_profile(uuid, text) from public, anon, authenticated;
+
+create or replace function public.handle_new_user() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  perform public.create_profile(new.id, new.email);
   return new;
 end $$;
 
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users
   for each row execute function public.handle_new_user();
+
+-- Für Konten, die schon vor dem Skript angelegt wurden: die App holt das Profil damit nach.
+create or replace function public.claim_profile() returns void
+language plpgsql security definer set search_path = public as $$
+declare mail text;
+begin
+  select email into mail from auth.users where id = auth.uid();
+  if mail is null then raise exception 'CV_NO_USER'; end if;
+  perform public.create_profile(auth.uid(), mail);
+end $$;
+revoke execute on function public.claim_profile() from public, anon;
+grant execute on function public.claim_profile() to authenticated;
 
 -- ---------- Sicherheitsregeln (Row Level Security) ----------
 alter table public.profiles enable row level security;
