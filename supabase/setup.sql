@@ -189,6 +189,14 @@ create policy c_ins on public.config for insert to authenticated with check (pub
 drop policy if exists c_upd on public.config;
 create policy c_upd on public.config for update to authenticated using (public.my_role() = 'admin');
 
+-- ---------- Zugriffsrechte (neue Supabase-Projekte vergeben sie nicht mehr automatisch) ----------
+grant usage on schema public to authenticated;
+grant select on public.profiles to authenticated;
+grant select, insert, update, delete on public.invites, public.films, public.requests, public.config to authenticated;
+grant select, insert on public.activity to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+grant execute on function public.my_role(), public.my_coll() to authenticated;
+
 -- ---------- Speicher für Cover und Profilbilder ----------
 insert into storage.buckets (id, name, public) values ('covers', 'covers', true) on conflict (id) do nothing;
 insert into storage.buckets (id, name, public) values ('avatars', 'avatars', true) on conflict (id) do nothing;
