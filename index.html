@@ -1797,7 +1797,7 @@ function loginShow(msg,step){CL.gate=true;CL.wasGate=true;let o=$("#login");if(!
  const em=(()=>{try{return localStorage.getItem("cinevault-email")||""}catch(e){return""}})();
  const logo=$(".brand .bl")?$(".brand .bl").src:"";
  if(step!=="code"){
-  o.innerHTML=`<div class="lgw">${logo?`<img class="lgl" src="${logo}" alt="">`:""}<h1>CineVault</h1><p class="muted">Melde dich mit deiner E-Mail an. Du bekommst einen Link und einen Code.</p>
+  o.innerHTML=`<div class="lgw">${logo?`<img class="lgl" src="${logo}" alt="">`:""}<h1>CineVault</h1><p class="muted">Melde dich mit deiner E-Mail an. Du bekommst einen Anmeldelink.</p>
   <input type="email" id="lgm" placeholder="E-Mail-Adresse" autocomplete="email" inputmode="email" value="${esc(em)}" enterkeyhint="send"><button class="go" id="lgs">Anmeldelink senden</button><p class="lgmsg">${esc(msg||"")}</p></div>`;
   const send=async()=>{const m=$("#lgm").value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(m)){$(".lgmsg").textContent="Bitte gib eine gültige E-Mail-Adresse ein.";return}
    const b=$("#lgs");b.disabled=true;b.textContent="Sende …";try{localStorage.setItem("cinevault-email",m)}catch(e){}
@@ -1807,7 +1807,7 @@ function loginShow(msg,step){CL.gate=true;CL.wasGate=true;let o=$("#login");if(!
    loginShow("","code")};
   $("#lgs").onclick=send;$("#lgm").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();send()}};
  }else{
-  o.innerHTML=`<div class="lgw">${logo?`<img class="lgl" src="${logo}" alt="">`:""}<h1>Schau in dein Postfach</h1><p class="muted">Wir haben dir eine E-Mail an <b>${esc(em)}</b> geschickt. Tippe auf den Link darin oder gib hier den Code aus der E-Mail ein.</p>
+  o.innerHTML=`<div class="lgw">${logo?`<img class="lgl" src="${logo}" alt="">`:""}<h1>Schau in dein Postfach</h1><p class="muted">Wir haben dir eine E-Mail an <b>${esc(em)}</b> geschickt. Tippe auf den Link darin, danach bist du angemeldet. Steht in der E-Mail ein Code, kannst du ihn auch hier eingeben.</p>
   <input type="text" id="lgc" placeholder="Code" inputmode="numeric" autocomplete="one-time-code" maxlength="10" enterkeyhint="go"><button class="go" id="lgv">Anmelden</button><p class="lgmsg">${esc(msg||"")}</p><button class="lglink" id="lgb">Andere E-Mail-Adresse</button></div>`;
   const ver=async()=>{const c=$("#lgc").value.replace(/\D/g,"");if(c.length<6){$(".lgmsg").textContent="Der Code hat mindestens 6 Ziffern.";return}const b=$("#lgv");b.disabled=true;b.textContent="Prüfe …";
    const {data,error}=await CL.sb.auth.verifyOtp({email:em,token:c,type:"email"});
