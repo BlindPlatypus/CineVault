@@ -671,6 +671,38 @@ html[data-cols="5"] .cover.d3 .s{height:11px!important;padding:2px 5px}
 .res .cover.dvd .s{height:18px}
 html[data-cols="5"] .cover.dvd .s{height:11px!important;padding:2px 5px}
 .cover.uhd .s,.grid .cover.uhd .s{background-color:rgba(8,8,8,.82)}
+details.stx{padding-bottom:6px}
+details.stx>summary{font-size:1.05rem;padding:2px 0}
+.stc2{border-top:1px solid var(--line);margin-top:14px;padding-top:14px}
+.stc2:first-of-type{margin-top:12px}
+.sth{display:flex;align-items:center;gap:10px;font-family:"Bebas Neue",Inter,sans-serif;font-size:1.45rem;letter-spacing:.04em;line-height:1;margin:0 0 12px;color:var(--ink)}
+.si{width:30px;height:30px;flex:none;padding:5px;border-radius:10px;background:linear-gradient(135deg,rgba(26,111,224,.35),rgba(60,201,160,.25));border:1px solid rgba(140,200,255,.25);color:#bfe9ff;overflow:visible}
+.clock .mh{transform-origin:12px 12px;animation:cmh 6s linear infinite}.clock .hh{transform-origin:12px 12px;animation:cmh 72s linear infinite}
+@keyframes cmh{to{transform:rotate(360deg)}}
+.cal.go .pg{animation:cpg .7s ease-out}.cal.go .dt{animation:cdt .7s ease-out}
+@keyframes cpg{0%{transform:translateY(0)}40%{transform:translateY(-3px)}100%{transform:none}}
+@keyframes cdt{0%{opacity:1}35%{opacity:0}70%{opacity:0}100%{opacity:1}}
+.mask .m1{transform-origin:7.5px 9px;animation:mk1 4s ease-in-out infinite}.mask .m2{transform-origin:17px 14px;animation:mk2 4s ease-in-out infinite}
+@keyframes mk1{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(4deg)}}@keyframes mk2{0%,100%{transform:rotate(5deg)}50%{transform:rotate(-5deg)}}
+.clap .top{transform-origin:4px 11px}.clap.go .top{animation:clp .8s cubic-bezier(.3,1.6,.5,1)}
+@keyframes clp{0%{transform:rotate(-22deg)}45%{transform:rotate(-22deg)}70%{transform:rotate(2deg)}100%{transform:none}}
+.rt3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rt3>div{background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:14px;padding:10px 6px;text-align:center}
+.rt3 b{display:block;font-family:"Bebas Neue",Inter,sans-serif;font-weight:400;font-size:1.7rem;line-height:1.05;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rt3 small{color:var(--mut);font-size:.78rem}
+.rtn{font-size:.82rem;margin:10px 0 0}
+.stchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.stchips span{font-size:.8rem;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--mut)}.stchips b{color:var(--ink)}
+.gwrap{display:flex;align-items:center;gap:16px}
+.dwrap{position:relative;width:132px;height:132px;flex:none}
+.donut{width:100%;height:100%;transform:rotate(0deg)}
+.dmid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dmid b{font-family:"Bebas Neue",Inter,sans-serif;font-weight:400;font-size:1.8rem;line-height:1}.dmid small{color:var(--mut);font-size:.72rem}
+.glg{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.glg>div{display:flex;align-items:center;gap:8px;font-size:.86rem}
+.glg i{width:10px;height:10px;border-radius:3px;flex:none}.glg span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.glg b{font-weight:600;font-variant-numeric:tabular-nums}
+@media (max-width:350px){.gwrap{flex-direction:column}}
+html.calm .si *,html.calm .si{animation:none!important}
+.solo .seenc .sr:has(.avs.n){display:none}
 </style>
 <script src="sb.js"></script>
 </head>
@@ -1922,10 +1954,10 @@ function clMigrate(rows){const n=S.films.length,nc=S.films.filter(f=>(CV.get(f.i
 
 /* Freunde aus der Cloud */
 async function clFriends(){const others=CL.prof.filter(p=>p.role!=="beobachter"&&p.id!==CL.coll).sort((a,b)=>(a.name||"").localeCompare(b.name||"","de"));
- const fr={};others.forEach(p=>fr[p.id]={ids:[],lent:[]});
+ const fr={};others.forEach(p=>fr[p.id]={ids:[],lent:[]});CL.flent={};
  if(others.length){const rows=await qAll(()=>CL.sb.from("films").select("gid,owner,fid,data").in("owner",others.map(p=>p.id)).order("gid"));
   CL.ff.clear();rows.forEach(r=>{if(r.data.serie)return;const id=FOFF+r.gid,f=Object.assign({edition:"",steel:0,barcode:"",lent:null,serie:0,genres:[],format:"Blu-ray"},r.data,{id,ich:0,nic:0,lent:null});
-   CL.ff.set(id,f);fr[r.owner].ids.push(id);if(r.data.lent)fr[r.owner].lent.push(id);if(r.data.cv)CV.set(id,covUrl(r.owner,r.fid,r.data.cv))})}
+   CL.ff.set(id,f);fr[r.owner].ids.push(id);if(r.data.lent){fr[r.owner].lent.push(id);CL.flent[id]=r.data.lent}if(r.data.cv)CV.set(id,covUrl(r.owner,r.fid,r.data.cv))})}
  FRS.length=0;others.forEach(p=>FRS.push({k:p.id,name:p.name||"?",color:p.color||"#4b8ef0",img:p.img||""}));CL.fr=fr;CL.frT=Date.now()}
 const _demoFrV17=demoFr;demoFr=function(){return CL.on?CL.fr:_demoFrV17()};
 const _anyFilmV17=anyFilm;anyFilm=function(id){return id>=FOFF?CL.ff.get(id):_anyFilmV17(id)};
@@ -2077,6 +2109,55 @@ const _admV19=admin;admin=function(){_admV19();if(!CL.on||ME!=="b"||CL.prof.some
  $("#paup").onclick=()=>$("#pafile").click();$("#pafile").onchange=e=>{const f=e.target.files[0];if(f)openCrop(f,"n")};
  const dl=$("#padel");if(dl)dl.onclick=()=>{setProf("n",{img:""});admin()};
  $("#parm").onclick=()=>{if(confirm(`Profil von ${p.name} entfernen? Die Gesehen-Markierungen bleiben erhalten.`))clPartnerSet(null)}};
+
+/* ---------- v20: Mehr Statistik, Geliehen, CSV ---------- */
+const GCOL=["#1a6fe0","#3cc9a0","#f2c14e","#ff6b6b","#b46cff","#ff9a3c"];
+const ICO={
+ clock:`<svg class="si clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><line class="hh" x1="12" y1="12" x2="12" y2="7.5"/><line class="mh" x1="12" y1="12" x2="16" y2="12"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>`,
+ cal:`<svg class="si cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M8 3v4M16 3v4"/><path class="pg" d="M3.5 10h17"/><g class="dt" fill="currentColor" stroke="none"><circle cx="8.5" cy="14" r="1.1"/><circle cx="12" cy="14" r="1.1"/><circle cx="15.5" cy="14" r="1.1"/><circle cx="8.5" cy="17.2" r="1.1"/></g></svg>`,
+ mask:`<svg class="si mask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g class="m1"><path d="M3 4.5c3-1.3 6-1.3 9 0v5.2c0 3.2-2 5.6-4.5 5.6S3 12.9 3 9.7z"/><path d="M5.3 8h.01M9.7 8h.01"/><path d="M5.6 11c1.2 1 2.6 1 3.8 0"/></g><g class="m2"><path d="M12.6 9.6c3-1.3 6-1.3 9 0v5.2c0 3.2-2 5.6-4.5 5.6s-4.5-2.4-4.5-5.6z"/><path d="M14.9 13.1h.01M19.3 13.1h.01"/><path d="M15.3 17.2c1.1-.9 2.5-.9 3.6 0"/></g></svg>`,
+ clap:`<svg class="si clap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="10" width="18" height="10.5" rx="2"/><g class="top"><path d="M3.3 9.6 19.6 4.3l.9 2.9L4.2 12.5z"/><path d="M8 8.1l2.3 2.7M12.6 6.6l2.3 2.7M17.2 5.1l2.3 2.7"/></g></svg>`,
+ hand:`<svg class="si hand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h3l3.2-2.6a2 2 0 0 1 2.6 0l.2.2"/><path d="M20 12h-3.5l-4 3.2a1.6 1.6 0 0 1-2.2-2.3L13 10.5"/><path d="M4 12v6M20 12v6"/></svg>`};
+function donut(gen){const tot=gen.reduce((a,x)=>a+x[1],0)||1,R=15.915;let off=0;
+ return `<svg class="donut" viewBox="0 0 42 42"><circle cx="21" cy="21" r="${R}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="6"/>${gen.map((g,i)=>{const p=g[1]/tot*100,c=`<circle class="seg" cx="21" cy="21" r="${R}" fill="none" stroke="${g[2]}" stroke-width="6" stroke-dasharray="${Math.max(0,p-.6)} ${100-Math.max(0,p-.6)}" stroke-dashoffset="${25-off}" data-p="${p}"/>`;off+=p;return c}).join("")}</svg>`}
+function statHTML(){const A=S.films,F=A.filter(f=>!f.serie),Ser=A.filter(f=>f.serie),mins=A.reduce((a,f)=>a+(f.min||0),0);
+ const cnt=k=>{const m={};F.forEach(f=>k(f).forEach(x=>x&&(m[x]=(m[x]||0)+1)));return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+ const dec=cnt(f=>f.jahr?[Math.floor(f.jahr/10)*10+"er"]:[]).sort((a,b)=>a[0].localeCompare(b[0])),all=cnt(f=>f.genres||[]),dir=cnt(f=>[f.regie]).slice(0,5);
+ const top=all.slice(0,6).map((g,i)=>[g[0],g[1],GCOL[i]]),rest=all.slice(6).reduce((a,x)=>a+x[1],0);if(rest)top.push(["Sonstige",rest,"#5b6b80"]);
+ const tot=top.reduce((a,x)=>a+x[1],0)||1,mx=Math.max(1,...dec.map(x=>x[1]));
+ const chips=[[F.filter(f=>f.steel).length,F.filter(f=>f.steel).length===1?"Steelbook":"Steelbooks"],[F.filter(f=>/4k|uhd/i.test(f.format||"")).length,"in 4K"],[F.filter(f=>f.format==="3D").length,"in 3D"],[Ser.length,Ser.length===1?"Serie":"Serien"]].filter(x=>x[0]);
+ const h=(ic,t)=>`<div class="sth">${ICO[ic]}<span>${t}</span></div>`;
+ return `<summary>Mehr Statistik</summary>
+ <section class="stc2">${h("clock","Gesamte Laufzeit")}<div class="rt3"><div><b data-cn="${mins}">${fmtN(mins)}</b><small>Minuten</small></div><div><b data-cn="${Math.round(mins/60)}">${fmtN(Math.round(mins/60))}</b><small>Stunden</small></div><div><b data-cn="${Math.round(mins/1440)}">${fmtN(Math.round(mins/1440))}</b><small>Tage</small></div></div>
+ <p class="muted rtn">So lange würde es dauern, alle ${Ser.length?"Filme und Serien":"Filme"} am Stück zu schauen.${Ser.length?" Serien zählen mit der Länge, die bei ihnen eingetragen ist.":""}</p>${chips.length?`<div class="stchips">${chips.map(c=>`<span><b>${fmtN(c[0])}</b> ${c[1]}</span>`).join("")}</div>`:""}</section>
+ <section class="stc2">${h("cal","Filme pro Jahrzehnt")}${dec.map(x=>`<div class="row"><span class="l">${esc(x[0])}</span><div class="bar"><i style="width:${x[1]/mx*100}%"></i></div><span class="v">${x[1]}</span></div>`).join("")||'<p class="muted">Keine Jahresangaben.</p>'}</section>
+ <section class="stc2">${h("mask","Top Genres")}${top.length?`<div class="gwrap"><div class="dwrap">${donut(top)}<div class="dmid"><b>${all.length}</b><small>Genres</small></div></div><div class="glg">${top.map(g=>`<div><i style="background:${g[2]}"></i><span>${esc(g[0])}</span><b>${Math.round(g[1]/tot*100)} %</b></div>`).join("")}</div></div>`:'<p class="muted">Keine Genres.</p>'}</section>
+ <section class="stc2">${h("clap","Top Regie")}<p class="muted" style="margin:-4px 0 4px;font-size:.82rem">Antippen für das Regal</p>${dir.map(d=>`<button class="dir" data-r="${esc(d[0])}"><span>${esc(d[0])}</span><b>${d[1]}</b></button>`).join("")}</section>`}
+function statPlay(d){if(RM)return;d.querySelectorAll("[data-cn]").forEach(el=>{el.dataset.n=el.dataset.cn;countUp(el,1100)});
+ d.querySelectorAll(".bar i").forEach((i,k)=>i.animate([{transform:"scaleX(0)"},{transform:"none"}],{duration:900,delay:k*50,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"}));
+ d.querySelectorAll(".donut .seg").forEach((c,k)=>{const p=+c.dataset.p,da=c.getAttribute("stroke-dasharray");c.animate([{strokeDasharray:`0 100`},{strokeDasharray:da}],{duration:700,delay:200+k*110,easing:"cubic-bezier(.3,.7,.2,1)",fill:"backwards"})});
+ d.querySelectorAll(".glg>div").forEach((r,k)=>r.animate([{opacity:0,transform:"translateX(10px)"},{opacity:1,transform:"none"}],{duration:380,delay:250+k*90,easing:"ease-out",fill:"backwards"}));
+ d.querySelectorAll(".si").forEach(s=>{s.classList.remove("go");void s.getBoundingClientRect();s.classList.add("go")})}
+/* Geliehen von Freunden */
+function borrowed(){if(!CL.on)return[];const out=[],me=(P(ME).name||"").trim().toLowerCase();
+ CL.outs.forEach((o,k)=>{if(o.st!=="yes")return;const[own,id]=k.split(":"),fid=+id,f=CL.ff.get(fid),ln=CL.flent&&CL.flent[fid],fr=FRS.find(x=>x.k===own);
+  if(f&&ln&&fr&&(!ln.an||ln.an.trim().toLowerCase()===me)&&!out.some(x=>x.f.id===fid))out.push({f,fr,seit:ln.seit||""})});return out}
+const _dashV20=dash;dash=function(){_dashV20();const p=$("#p0");if(!p)return;const d=p.querySelector("details.card");
+ if(d){const open=d.open;d.classList.add("stx");d.innerHTML=statHTML();d.open=open;
+  d.addEventListener("toggle",()=>{if(d.open)statPlay(d)});
+  d.querySelectorAll(".dir").forEach(b=>b.onclick=()=>{flt=b.dataset.r;SV="f";shelf();tab(1)})}
+ const bw=borrowed();if(bw.length){const hs=[...p.querySelectorAll("h2")].find(x=>x.textContent==="Verliehen"),box=hs&&hs.nextElementSibling;if(box){
+  const h=document.createElement("h2");h.textContent="Geliehen";const c=document.createElement("div");c.className="card";c.style.padding="4px 12px";
+  c.innerHTML=bw.map(x=>`<button class="lrow" data-k="${x.fr.k}" data-id="${x.f.id}">${cover({...x.f,lent:null},0)}<span style="flex:1;min-width:0"><b>${esc(x.f.titel)}</b><br><span class="muted">von ${esc(x.fr.name)}${x.seit?" seit "+esc(x.seit):""}</span></span><span class="avs" style="--pc:${x.fr.color};flex:none">${x.fr.img?`<img src="${esc(x.fr.img)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`:esc(x.fr.name[0])}</span></button>`).join("");
+  box.after(h);h.after(c);c.querySelectorAll(".lrow").forEach(b=>b.onclick=()=>{FDL=[+b.dataset.id];openFDet(b.dataset.k,+b.dataset.id)})}}};
+/* CSV speichern */
+function csvExport(){const q=v=>{v=v==null?"":String(v);return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+ const nb=P("b").name||"Ben",nn=P("n").name||"Nicole";
+ const H=["Titel","Originaltitel","Jahr","Art","Format","Edition","Steelbook","Regie","Genres","Laufzeit (Min.)","FSK","Barcode","IMDb","TMDB",`Gesehen ${nb}`,`Gesehen ${nn}`,"Verliehen an","Verliehen seit","Hinzugefügt"];
+ const R=S.films.slice().sort((a,b)=>norm(a.titel).localeCompare(norm(b.titel),"de",{numeric:true})).map(f=>[f.titel,f.orig,f.jahr,f.serie?"Serie":"Film",f.format,f.edition,f.steel?"ja":"",f.regie,(f.genres||[]).join(", "),f.min,f.fsk,f.barcode,f.imdb,f.tmdb,f.ich?"ja":"",f.nic?"ja":"",f.lent&&f.lent.an,f.lent&&f.lent.seit,f.added?new Date(f.added).toLocaleDateString("de-DE"):""]);
+ const solo=document.documentElement.classList.contains("solo"),cut=r=>solo?r.filter((x,i)=>i!==15):r;const txt="\ufeff"+[H,...R].map(cut).map(r=>r.map(q).join(";")).join("\r\n"),b=new Blob([txt],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");
+ a.href=URL.createObjectURL(b);a.download=`CineVault_${new Date().toISOString().slice(0,10)}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);SND.yes();buzz(15)}
+const _admV20=admin;admin=function(){_admV20();const t=$("#tutb");if(t&&!$("#csvb")){const b=document.createElement("button");b.className="sm";b.id="csvb";b.style.margin="0";b.textContent="Als CSV speichern";b.onclick=csvExport;t.after(b)}};
 
 load();all();introStart();setHH();if(SET.nw!=null)N.w=+SET.nw;tab(+(SET.start||0));addEventListener("load",moveInd);
 loadCovers().then(()=>{if(CV.size)all();clInit()});
