@@ -741,6 +741,24 @@ html.calm .si *,html.calm .si{animation:none!important}
 html.calm .pdot{animation:none}
 .bxo .tp{width:42px;aspect-ratio:2/3;flex:none!important;border-radius:5px;overflow:hidden;background:linear-gradient(160deg,#1e4a7a,#0d2240)}.bxo .tp img{width:100%;height:100%;object-fit:cover;display:block}
 #bxsug .bxs:first-of-type{border-top:0}
+.chkmode .dbar,.chkmode .edt,.chkmode #tobox,.chkmode #mkbox,.chkmode #pch{display:none!important}
+.chktop{position:sticky;top:calc(-14px - env(safe-area-inset-top,0px));z-index:5;margin:-14px -14px 12px;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 10px;background:rgba(10,24,42,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.chktop .ct1{display:flex;align-items:center;gap:8px;font-size:.9rem}.chktop .ct1>span{flex:1;min-width:0}.chktop .cm{color:#ff8a8a}
+.chktop .ctb{background:none;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:.8rem}
+.chktop .pbar{margin:8px 0 0;height:5px}
+.chkgap{border-color:rgba(255,180,80,.4);background:linear-gradient(135deg,rgba(255,160,60,.1),rgba(255,100,100,.05))}
+.chkgap.ok{border-color:rgba(60,201,160,.4);background:rgba(60,201,160,.08)}
+.chkgap .gch{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.chkgap .gch span{font-size:.8rem;padding:4px 10px;border-radius:999px;background:rgba(255,160,60,.16);color:#ffd39a;border:1px solid rgba(255,160,60,.3)}
+.chkgap .gch span.bx{background:rgba(26,111,224,.2);color:#bfe3ff;border-color:rgba(120,190,255,.35)}
+.chkgap .gok{color:#8ff0cf;font-weight:600;margin-bottom:8px}.chkgap .gbt{display:flex;flex-wrap:wrap;gap:0 6px}
+#chkbar{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:46;display:flex;gap:8px;padding:8px;border-radius:20px;background:rgba(10,24,42,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(140,200,255,.22);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#chkbar button{border:0;border-radius:14px;font-weight:700;font-size:.95rem;padding:14px 10px;color:#fff}
+#chkbar .cb1{width:50px;flex:none;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center}#chkbar .cb1:disabled{opacity:.35}
+#chkbar .cb2{flex:1;background:rgba(255,90,90,.18);color:#ffb3b3;border:1px solid rgba(255,90,90,.35)}#chkbar .cb2.on{background:rgba(255,90,90,.45);color:#fff}
+#chkbar .cb3{flex:1.4;background:var(--grad)}
+.cmr{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.cmc{width:54px;flex:none}.cmm{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.cmm .muted{font-size:.8rem}
+.cmb{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.cmb .sm{margin:0}.cmd{color:#8ff0cf;font-size:.86rem}.cmr.dn{opacity:.6}
+#chksum{z-index:62}
 </style>
 <script src="sb.js"></script>
 </head>
@@ -2428,6 +2446,74 @@ const _adSV22=adSearch;adSearch=function(){_adSV22();renderBxSug()};
 /* Detailseite: Sammel-Eintrag umwandeln */
 const _odV22=openDet;openDet=function(id){_odV22(id);const b=$("#mkbox");if(!b)return;const s=sammelSugs().find(x=>x.f.id===id)||((f=>f&&!f.serie&&(!f.imdb||f.imdb==="tt0000000")&&(SEPRE.test(f.titel)||BXRE.test(f.titel))?{f}:null)(S.films.find(x=>x.id===id)));
  if(s){b.textContent="In Box umwandeln";b.onclick=()=>boxDialog({conv:s.f,name:s.f.titel})}};
+
+/* ---------- v23: Prüfmodus „Sammlung prüfen“ ---------- */
+let CHK=(()=>{try{return JSON.parse(localStorage.getItem("cinevault-chk"))}catch(e){return null}})(),chkA=false;
+const chkDone=()=>{try{return !!localStorage.getItem("cinevault-chkdone")}catch(e){return false}};
+const chkSave=()=>{try{CHK?localStorage.setItem("cinevault-chk",JSON.stringify(CHK)):localStorage.removeItem("cinevault-chk")}catch(e){}};
+function gaps(f){const g=[];if(!CV.has(f.id))g.push("Kein Cover");if(!f.jahr)g.push("Kein Jahr");if(!f.min&&!f.serie)g.push("Keine Laufzeit");if(f.fsk==null)g.push("Keine FSK");
+ if(!f.regie&&!f.serie)g.push("Keine Regie");if(!(f.genres||[]).length)g.push("Kein Genre");if(!f.desc&&f.descNone)g.push("Keine Beschreibung");return g}
+const boxLike=f=>!f.serie&&!(f.box&&boxes().has(f.box.id))&&(!f.imdb||f.imdb==="tt0000000")&&(SEPRE.test(f.titel)||BXRE.test(f.titel)||BXRE.test(f.edition||"")||(!f.jahr&&(f.min||0)>=170));
+async function fillTmdb(f){const r=await resolveTmdb(f);if(!r)return{n:0};let d;
+ if(r.t==="movie")d=await tmdbMovie(r.id);
+ else{const j=await tm(`/tv/${r.id}`,{language:"de-DE",append_to_response:"content_ratings"}),de=((j.content_ratings||{}).results||[]).find(x=>x.iso_3166_1==="DE");
+  d={titel:j.name,orig:j.original_name,jahr:+(j.first_air_date||"").slice(0,4)||null,regie:(j.created_by||[]).map(c=>c.name).join(", "),genres:(j.genres||[]).map(g=>g.name in GMT?GMT[g.name]:g.name).filter(Boolean),min:(j.episode_run_time||[])[0]||0,fsk:de?fskOf(de.rating):null,desc:(j.overview||"").trim(),imdb:"",poster:j.poster_path}}
+ let n=0;["jahr","min","regie","orig","imdb"].forEach(k=>{if((!f[k]||f[k]==="tt0000000")&&d[k]){f[k]=d[k];n++}});
+ if(f.fsk==null&&d.fsk!=null){f.fsk=d.fsk;n++}if(!(f.genres||[]).length&&(d.genres||[]).length){f.genres=d.genres;n++}if(!f.desc&&d.desc){f.desc=d.desc;delete f.descNone;n++}
+ if(!CV.has(f.id)&&d.poster){try{await setPoster(f,d.poster,"","auto");n++}catch(e){}}return{n,t:d.titel,j:d.jahr}}
+function chkStart(){if(!CHK){const tk=f=>norm(f.titel),c=(a,b)=>tk(a).localeCompare(tk(b),"de",{numeric:true});
+  CHK={ids:[...S.films.filter(f=>!f.serie).sort(c),...S.films.filter(f=>f.serie).sort(c)].map(f=>f.id),i:0,miss:[]};chkSave()}chkOpen()}
+function chkOpen(){if(!CHK)return;while(CHK.i<CHK.ids.length&&!S.films.some(f=>f.id===CHK.ids[CHK.i]))CHK.i++;chkSave();
+ if(CHK.i>=CHK.ids.length){chkA=false;const o=$("#det");o.classList.remove("on","chkmode");chkSummary();return}
+ chkA=true;openDet(CHK.ids[CHK.i]);$("#det").scrollTop=0}
+function chkGo(dir,miss){if(!CHK||detBusy)return;const id=CHK.ids[CHK.i];
+ if(dir>0){const k=CHK.miss.indexOf(id);if(miss){if(k<0)CHK.miss.push(id)}else if(k>=0)CHK.miss.splice(k,1);CHK.i++}
+ else{if(CHK.i===0){buzz(12);return}CHK.i--;while(CHK.i>0&&!S.films.some(f=>f.id===CHK.ids[CHK.i]))CHK.i--}
+ chkSave();buzz(8);if(RM||CHK.i>=CHK.ids.length){chkOpen();return}detBusy=true;carousel(dir,chkOpen)}
+function chkDecor(id){const o=$("#det"),f=S.films.find(x=>x.id===id);if(!f)return;o.querySelectorAll(".chktop,.chkgap,#chkbar").forEach(e=>e.remove());
+ const n=CHK.ids.length,i=CHK.i,g=gaps(f),bl=boxLike(f),miss=CHK.miss.includes(id);
+ const top=document.createElement("div");top.className="chktop";
+ top.innerHTML=`<div class="ct1"><span><b>Prüfung</b> ${fmtN(i+1)} von ${fmtN(n)}${CHK.miss.length?` · <span class="cm">${CHK.miss.length} fehlen</span>`:""}</span><button class="ctb" id="chkp">Pause</button><button class="ctb" id="chke">Beenden</button></div><div class="pbar"><i style="width:${(i+1)/n*100}%;background:var(--grad);animation:none"></i></div>`;
+ o.prepend(top);
+ const gp=document.createElement("div");gp.className="card chkgap"+(g.length||bl?"":" ok");
+ gp.innerHTML=g.length||bl?`<div class="lab">Bitte prüfen</div><div class="gch">${g.map(x=>`<span>${x}</span>`).join("")}${bl?"<span class=\"bx\">Sieht aus wie eine Box</span>":""}</div>
+  <div class="gbt">${!CV.has(id)?'<button class="sm" data-a="pick">Plakat ändern</button>':""}${g.some(x=>x!=="Kein Cover")||!CV.has(id)?'<button class="sm" data-a="tmdb">Von TMDB ergänzen</button>':""}${bl?'<button class="sm" data-a="box">In Box umwandeln</button>':""}<button class="sm" data-a="edit">Format / Löschen</button></div>`
+  :`<div class="gok">✓ Alle Angaben vollständig</div><div class="gbt"><button class="sm" data-a="edit">Format / Löschen</button></div>`;
+ const res=o.querySelector(".res");if(res)res.after(gp);else top.after(gp);
+ const bar=document.createElement("div");bar.id="chkbar";
+ bar.innerHTML=`<button class="cb1" id="chkb" aria-label="Zurück"${i===0?" disabled":""}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M15 6l-6 6 6 6"/></svg></button><button class="cb2${miss?" on":""}" id="chkm">Fehlt im Regal</button><button class="cb3" id="chko">✓ Steht im Regal</button>`;
+ o.appendChild(bar);
+ $("#chkb").onclick=()=>chkGo(-1);$("#chkm").onclick=()=>chkGo(1,true);$("#chko").onclick=()=>chkGo(1,false);
+ $("#chkp").onclick=()=>{closeDet();clToast(`Pausiert bei ${fmtN(i+1)} von ${fmtN(n)}. Weiter geht's im Profil.`,4000)};
+ $("#chke").onclick=()=>{chkA=false;o.classList.remove("on","chkmode");chkSummary()};
+ gp.querySelectorAll("[data-a]").forEach(b=>b.onclick=async()=>{const a=b.dataset.a;
+  if(a==="pick")openPick(id);else if(a==="edit")openAdd("",id);else if(a==="box")boxDialog({conv:f,name:f.titel,after:()=>chkOpen()});
+  else if(a==="tmdb"){if(!tkey()){clToast("Dafür brauchst du den TMDB-Schlüssel im Profil.");return}b.disabled=true;b.textContent="Lade …";
+   try{const r=await fillTmdb(f);save();all();chkOpen();clToast(r.n?`${r.n} ${r.n===1?"Angabe":"Angaben"} ergänzt aus „${r.t}${r.j?" ("+r.j+")":""}“. Stimmt der Film nicht, ordne ihn unter „Plakat ändern“ neu zu.`:"TMDB hat keine neuen Angaben. Prüfe unter „Plakat ändern“, ob der richtige Film zugeordnet ist.",6000)}
+   catch(e){b.disabled=false;b.textContent="Von TMDB ergänzen";clToast("Keine Verbindung zu TMDB.")}}})}
+const _odV23=openDet;openDet=function(id){_odV23(id);const o=$("#det"),on=chkA&&CHK&&CHK.ids[CHK.i]===id;o.classList.toggle("chkmode",!!on);if(on)chkDecor(id);else o.querySelectorAll(".chktop,.chkgap,#chkbar").forEach(e=>e.remove())};
+const _obV23=openBox;openBox=function(b){const o=$("#det");o.classList.remove("chkmode");o.querySelectorAll(".chktop,.chkgap,#chkbar").forEach(e=>e.remove());_obV23(b)};
+const _cdV23=closeDet;closeDet=function(){chkA=false;const o=$("#det");o.classList.remove("chkmode");const b=$("#chkbar");if(b)b.remove();_cdV23()};
+const _dgV23=detGo;detGo=function(dir){if(chkA&&$("#det").classList.contains("chkmode")){chkGo(dir,false);return}_dgV23(dir)};
+function chkSummary(){if(!CHK)return;let o=$("#chksum");if(!o){o=document.createElement("div");o.id="chksum";o.className="ov";document.body.appendChild(o)}o.classList.add("on");o.scrollTop=0;
+ const all_=CHK.ids.filter(id=>S.films.some(f=>f.id===id)).length,done=Math.min(CHK.i,CHK.ids.length),fin=done>=CHK.ids.length,miss=CHK.miss.filter(id=>S.films.some(f=>f.id===id)),gp=S.films.filter(f=>gaps(f).length).length;
+ o.innerHTML=`<h2 style="margin-top:4px">${fin?"Prüfung geschafft! 🎉":"Prüfung beenden"}</h2><p class="muted" style="margin:0 0 14px">${fin?"Du bist alle Einträge durchgegangen.":`Du hast ${fmtN(done)} von ${fmtN(CHK.ids.length)} Einträgen geprüft.`}</p>
+ <div class="rt3" style="margin-bottom:16px"><div><b>${fmtN(done)}</b><small>geprüft</small></div><div><b>${fmtN(miss.length)}</b><small>fehlen im Regal</small></div><div><b>${fmtN(gp)}</b><small>mit Lücken</small></div></div>
+ ${miss.length?`<h2>Fehlen im Regal</h2><p class="muted" style="margin:-4px 0 10px;font-size:.86rem">Entscheide für jeden Film, was passieren soll.</p><div id="cmiss">${miss.map(id=>{const f=S.films.find(x=>x.id===id);return `<div class="cmr" data-id="${id}"><div class="cmc">${cover({...f,lent:null},0)}</div><div class="cmm"><b>${esc(f.titel)}</b><span class="muted">${[f.jahr,f.format].filter(Boolean).join(" · ")}${f.lent?" · verliehen an "+esc(f.lent.an):""}</span><div class="cmb"><button class="sm" data-a="del">Löschen</button><button class="sm" data-a="lent">Verliehen</button><button class="sm" data-a="keep">Behalten</button></div></div></div>`}).join("")}</div>`:""}
+ <button class="go" id="chkfin" style="margin-top:18px">Prüfung abschließen</button>${fin?"":'<button class="sm" id="chkcont" style="margin-top:10px">Weiter prüfen</button>'}
+ <p class="muted" style="font-size:.82rem;margin-top:12px">Alle Änderungen sind schon gespeichert. Nach dem Abschließen verschwindet „Sammlung prüfen“ aus den Einstellungen.</p>`;
+ const drop=(r,id,txt)=>{CHK.miss=CHK.miss.filter(x=>x!==id);chkSave();r.querySelector(".cmb").innerHTML=`<span class="cmd">${txt}</span>`;r.classList.add("dn")};
+ o.querySelectorAll(".cmr").forEach(r=>{const id=+r.dataset.id,f=S.films.find(x=>x.id===id);
+  r.querySelector('[data-a="del"]').onclick=e=>{const b=e.currentTarget;if(!b.dataset.c){b.dataset.c=1;b.textContent="Wirklich löschen?";buzz(15);return}
+   S.films=S.films.filter(x=>x.id!==id);const u=CV.get(id);if(u){if(u.startsWith("blob:"))URL.revokeObjectURL(u);CV.delete(id)}dbp("readwrite",st=>st.delete(id)).catch(()=>{});save();all();drop(r,id,"Gelöscht")};
+  r.querySelector('[data-a="lent"]').onclick=()=>{const c=r.querySelector(".cmb");c.innerHTML=`<input type="text" placeholder="Verliehen an" style="margin:0;flex:1;min-width:0"><button class="sm" style="margin:0">OK</button>`;const i=c.querySelector("input");i.focus();
+   c.querySelector("button").onclick=()=>{const an=i.value.trim();if(!an){i.focus();return}f.lent={an,seit:new Date().toLocaleDateString("de-DE")};save();all();drop(r,id,"Als verliehen an "+esc(an)+" eingetragen")}};
+  r.querySelector('[data-a="keep"]').onclick=()=>drop(r,id,"Bleibt im Regal")});
+ $("#chkfin").onclick=()=>{try{localStorage.setItem("cinevault-chkdone","1")}catch(e){}CHK=null;chkSave();o.classList.remove("on");SND.yes();buzz([15,30,15]);if(!RM)try{popcorn()}catch(e){}clToast("Prüfung abgeschlossen. Danke fürs Durchgehen!",4000);admin()};
+ const c=$("#chkcont");if(c)c.onclick=()=>{o.classList.remove("on");chkOpen()}}
+const _admV23=admin;admin=function(){_admV23();if(chkDone()||CL.role==="beobachter")return;const t=$("#csvb")||$("#tutb");if(!t||$("#chkst"))return;
+ const b=document.createElement("button");b.className="sm";b.id="chkst";b.style.margin="0";const live=CHK?CHK.ids.length:S.films.length;
+ b.textContent=CHK?`Prüfung fortsetzen (${fmtN(Math.min(CHK.i+1,live))} von ${fmtN(live)})`:"Sammlung prüfen";b.onclick=chkStart;t.after(b)};
 
 load();all();introStart();setHH();if(SET.nw!=null)N.w=+SET.nw;tab(+(SET.start||0));addEventListener("load",moveInd);
 loadCovers().then(()=>{if(CV.size)all();clInit()});
