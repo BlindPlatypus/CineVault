@@ -1528,7 +1528,7 @@ async function adScanned(code){const c=code.replace(/^0+/,"");const have=S.films
  if(!AD)openAdd("");
  if(have.length){adSearch();const r=$("#adr");r.innerHTML=`<div class="warn" style="margin-top:6px">Schon in deiner Sammlung:</div>`+have.map(f=>`<button class="hit" data-id="${f.id}" style="margin-top:8px">${cover(f,0)}<span><b>${esc(f.titel)}</b><br><span class="muted">${esc(f.format)}${f.jahr?", "+f.jahr:""}</span></span></button>`).join("");r.querySelectorAll(".hit").forEach(b=>b.onclick=()=>{adClose();openDet(+b.dataset.id)});return}
  AD.bc=code;AD.bcmsg="";AD.viaScan=1;let title="";
- try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),5000);const r=await fetch("https://api.upcitemdb.com/prod/trial/lookup?upc="+encodeURIComponent(code),{signal:ctl.signal});if(r.ok){const j=await r.json();const it=(j.items||[])[0];if(it&&it.title){title=it.title;const T=it.title;AD.fmt=/4k|uhd/i.test(T)?"4K UHD":/\b3d\b/i.test(T)?"3D":/dvd/i.test(T)&&!/blu/i.test(T)?"DVD":"Blu-ray"}}}catch(e){}
+ try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),5000);const lr=CL.on&&CL.sb.functions?await Promise.race([CL.sb.functions.invoke("lookup",{body:{ean:code}}),sleep(9000).then(()=>({error:{message:"timeout"}}))]):{error:{message:"offline"}};if(lr.error)console.warn("lookup",lr.error);if(!lr.error&&lr.data){const it=lr.data;if(it&&it.title){title=it.title;const T=it.title;AD.fmt=/4k|uhd/i.test(T)?"4K UHD":/\b3d\b/i.test(T)?"3D":/dvd/i.test(T)&&!/blu/i.test(T)?"DVD":"Blu-ray"}}}catch(e){}
  if(title){AD.q=cleanT(title);AD.noFocus=1;adSearch();adFind()}else{AD.bcmsg="Den Titel dazu habe ich nicht gefunden. Tippe ihn bitte ein.";adSearch()}}
 
 
@@ -1888,7 +1888,8 @@ const SBURL="https://sqtkoznatfzluibuwwpy.supabase.co",SBKEY="sb_publishable_ii0
 const qq=async p=>{const r=await p;if(r.error)throw r.error;return r.data};
 async function qAll(mk){let out=[],i=0;for(;;){const d=await qq(mk().range(i,i+999));out=out.concat(d);if(d.length<1000)return out;i+=1000}}
 const clData=f=>{const d=Object.assign({},f);delete d.id;return d};
-const clJs=f=>JSON.stringify(clData(f));
+const canon=o=>JSON.stringify(o,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.keys(v).sort().reduce((a,x)=>(a[x]=v[x],a),{}):v);
+const clJs=f=>canon(clData(f));
 const covUrl=(o,fid,v)=>`${SBURL}/storage/v1/object/public/covers/${o}/${fid}.jpg?v=${v}`;
 function clToast(t,ms){let e=$("#cltoast");if(!e){e=document.createElement("div");e.id="cltoast";document.body.appendChild(e)}e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),ms||3200)}
 
@@ -1963,7 +1964,7 @@ async function clConfig(){try{const r=await qq(CL.sb.from("config").select("k,v"
  if(t&&t.v){localStorage.setItem("cinevault-tmdbkey",t.v)}else if(CL.mine.role==="admin"&&tkey())CL.sb.from("config").upsert({k:"tmdb",v:tkey()}).then(()=>{})}catch(e){}}
 
 function clLoadRows(rows,keepLocal){CL.snap.clear();CL.gid.clear();
- const F=rows.map(r=>{CL.snap.set(r.fid,JSON.stringify(r.data));CL.gid.set(r.fid,r.gid);if(r.updated_at>CL.last)CL.last=r.updated_at;return Object.assign({},r.data,{id:r.fid})});
+ const F=rows.map(r=>{CL.snap.set(r.fid,canon(r.data));CL.gid.set(r.fid,r.gid);if(r.updated_at>CL.last)CL.last=r.updated_at;return Object.assign({},r.data,{id:r.fid})});
  if(keepLocal){const have=new Set(S.films.map(f=>f.id));F.forEach(f=>{if(!have.has(f.id))S.films.push(f)})}else S.films=F;
  S.demo=false;nid=Math.max(0,...S.films.map(f=>f.id))+1;
  S.films.forEach(f=>{const u=CV.get(f.id);if(f.cv&&(!u||!u.startsWith("blob:")))CV.set(f.id,covUrl(CL.coll,f.id,f.cv))})}
@@ -2046,7 +2047,7 @@ function clVisit(){if(CL.visited)return;CL.visited=1;clAct("visit");CL.sb.from("
 async function clTick(){if(!CL.on||document.hidden||CL.flushing||CL.mig||$("#mig"))return;
  try{const rows=await qq(CL.sb.from("films").select("gid,fid,data,updated_at").eq("owner",CL.coll).gt("updated_at",CL.last));
   const all_=await qAll(()=>CL.sb.from("films").select("fid").eq("owner",CL.coll).order("fid"));let ch=false;
-  rows.forEach(r=>{CL.gid.set(r.fid,r.gid);if(r.updated_at>CL.last)CL.last=r.updated_at;const js=JSON.stringify(r.data),sn=CL.snap.get(r.fid);if(sn===js)return;
+  rows.forEach(r=>{CL.gid.set(r.fid,r.gid);if(r.updated_at>CL.last)CL.last=r.updated_at;const js=canon(r.data),sn=CL.snap.get(r.fid);if(sn===js)return;
    const i=S.films.findIndex(f=>f.id===r.fid);if(i>=0&&sn!==undefined&&clJs(S.films[i])!==sn){CL.snap.set(r.fid,js);return}
    const f=Object.assign({},r.data,{id:r.fid});if(i>=0)S.films[i]=f;else S.films.push(f);CL.snap.set(r.fid,js);ch=true;
    const u=CV.get(r.fid);if(r.data.cv&&(!u||!u.startsWith("blob:")))CV.set(r.fid,covUrl(CL.coll,r.fid,r.data.cv))});
@@ -2516,6 +2517,17 @@ function chkSummary(){if(!CHK)return;let o=$("#chksum");if(!o){o=document.create
 const _admV23=admin;admin=function(){_admV23();if(chkDone()||CL.role==="beobachter")return;const t=$("#csvb")||$("#tutb");if(!t||$("#chkst"))return;
  const b=document.createElement("button");b.className="sm";b.id="chkst";b.style.margin="0";const live=CHK?CHK.ids.length:S.films.length;
  b.textContent=CHK?`Prüfung fortsetzen (${fmtN(Math.min(CHK.i+1,live))} von ${fmtN(live)})`:"Sammlung prüfen";b.onclick=chkStart;t.after(b)};
+
+/* ---------- v24: Cover zuverlässig, TMDB-Plakat als Ersatz ---------- */
+const TMI="https://image.tmdb.org/t/p/w342";
+async function setPoster(f,path,lang,st){let blob=null;try{const r=await fetch(TMI+path);if(r.ok)blob=await r.blob()}catch(e){console.warn("poster",e)}
+ const g=S.films.find(x=>x.id===f.id)||f;let ok=false;
+ if(blob&&blob.size>500){try{await putCover(g.id,blob);ok=true}catch(e){console.warn("putCover",e)}}
+ if(!ok){const old=CV.get(g.id);if(old&&old.startsWith("blob:"))URL.revokeObjectURL(old);CV.set(g.id,TMI+path);try{await dbp("readwrite",s=>s.delete(g.id))}catch(e){}delete g.cv}
+ g.poster={p:path,l:lang||""};g.pstate=st||"manual";if(g!==f){f.poster=g.poster;f.pstate=g.pstate}}
+function covFill(){S.films.forEach(f=>{if(!CV.has(f.id)&&f.poster&&typeof f.poster.p==="string"&&f.poster.p[0]==="/")CV.set(f.id,TMI+f.poster.p)});
+ if(CL.ff)CL.ff.forEach((f,id)=>{if(!CV.has(id)&&f.poster&&typeof f.poster.p==="string"&&f.poster.p[0]==="/")CV.set(id,TMI+f.poster.p)})}
+const _allV24=all;all=function(){covFill();_allV24()};
 
 load();all();introStart();setHH();if(SET.nw!=null)N.w=+SET.nw;tab(+(SET.start||0));addEventListener("load",moveInd);
 loadCovers().then(()=>{if(CV.size)all();clInit()});
