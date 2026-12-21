@@ -761,6 +761,12 @@ html.calm .pdot{animation:none}
 #chksum{z-index:62}
 .dmid b{max-width:84px;text-align:center;line-height:1.05;overflow-wrap:anywhere;font-size:1.45rem}.dmid b.lg1{font-size:1.15rem}.dmid b.lg2{font-size:.95rem}
 details.stx .dir,details.stx .row{padding-right:64px}
+.row.top .l,.row.top .v{color:#ffd76a;font-weight:700;animation:gtxt 3s ease-in-out infinite}
+.row.top .bar i{background:linear-gradient(90deg,#a8740f,#ffd76a 35%,#fff4c2 50%,#ffd76a 65%,#a8740f)!important;background-size:250% 100%!important;animation:gsh 3.2s linear infinite,gbar 3s ease-in-out infinite}
+@keyframes gsh{from{background-position:120% 0}to{background-position:-130% 0}}
+@keyframes gbar{0%,100%{box-shadow:0 0 6px rgba(255,200,80,.35)}50%{box-shadow:0 0 14px rgba(255,205,90,.85)}}
+@keyframes gtxt{0%,100%{text-shadow:0 0 4px rgba(255,200,80,.3)}50%{text-shadow:0 0 12px rgba(255,210,100,.9)}}
+html.calm .row.top .l,html.calm .row.top .v,html.calm .row.top .bar i{animation:none}
 </style>
 <script src="sb.js"></script>
 </head>
@@ -2179,7 +2185,7 @@ const ICO={
  clap:`<svg class="si clap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="10" width="18" height="10.5" rx="2"/><g class="top"><path d="M3.3 9.6 19.6 4.3l.9 2.9L4.2 12.5z"/><path d="M8 8.1l2.3 2.7M12.6 6.6l2.3 2.7M17.2 5.1l2.3 2.7"/></g></svg>`,
  hand:`<svg class="si hand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h3l3.2-2.6a2 2 0 0 1 2.6 0l.2.2"/><path d="M20 12h-3.5l-4 3.2a1.6 1.6 0 0 1-2.2-2.3L13 10.5"/><path d="M4 12v6M20 12v6"/></svg>`};
 function donut(gen){const tot=gen.reduce((a,x)=>a+x[1],0)||1,R=15.915;let off=0;
- return `<svg class="donut" viewBox="0 0 42 42"><circle cx="21" cy="21" r="${R}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="6"/>${gen.map((g,i)=>{const p=g[1]/tot*100,c=`<circle class="seg" cx="21" cy="21" r="${R}" fill="none" stroke="${g[2]}" stroke-width="6" stroke-dasharray="${Math.max(0,p-.6)} ${100-Math.max(0,p-.6)}" stroke-dashoffset="${25-off}" data-p="${p}"/>`;off+=p;return c}).join("")}</svg>`}
+ return `<svg class="donut" viewBox="0 0 42 42"><circle cx="21" cy="21" r="${R}" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="6"/>${gen.map((g,i)=>{const p=g[1]/tot*100,c=`<circle class="seg" cx="21" cy="21" r="${R}" fill="none" stroke="${g[2]}" stroke-width="6" stroke-dasharray="${Math.max(0,p-Math.min(.6,p*.35))} ${100-Math.max(0,p-Math.min(.6,p*.35))}" stroke-dashoffset="${25-off}" data-p="${p}"/>`;off+=p;return c}).join("")}</svg>`}
 function statHTML(){const A=S.films,F=A.filter(f=>!f.serie),Ser=A.filter(f=>f.serie),mins=A.reduce((a,f)=>a+(f.min||0),0);
  const cnt=k=>{const m={};F.forEach(f=>k(f).forEach(x=>x&&(m[x]=(m[x]||0)+1)));return Object.entries(m).sort((a,b)=>b[1]-a[1])};
  const dec=cnt(f=>f.jahr?[Math.floor(f.jahr/10)*10+"er"]:[]).sort((a,b)=>a[0].localeCompare(b[0])),all=cnt(f=>f.genres||[]),dir=cnt(f=>[f.regie]).slice(0,5);
@@ -2190,8 +2196,8 @@ function statHTML(){const A=S.films,F=A.filter(f=>!f.serie),Ser=A.filter(f=>f.se
  return `<summary>Mehr Statistik</summary>
  <section class="stc2">${h("clock","Gesamte Laufzeit")}<div class="rt3"><div><b data-cn="${mins}">${fmtN(mins)}</b><small>Minuten</small></div><div><b data-cn="${Math.round(mins/60)}">${fmtN(Math.round(mins/60))}</b><small>Stunden</small></div><div><b data-cn="${Math.round(mins/1440)}">${fmtN(Math.round(mins/1440))}</b><small>Tage</small></div></div>
  <p class="muted rtn">So lange würde es dauern, alle ${Ser.length?"Filme und Serien":"Filme"} am Stück zu schauen.${Ser.length?" Serien zählen mit der Länge, die bei ihnen eingetragen ist.":""}</p></section>
- <section class="stc2">${h("cal","Filme pro Jahrzehnt")}${dec.map(x=>`<div class="row"><span class="l">${esc(x[0])}</span><div class="bar"><i style="width:${x[1]/mx*100}%"></i></div><span class="v">${x[1]}</span></div>`).join("")||'<p class="muted">Keine Jahresangaben.</p>'}</section>
- <section class="stc2">${h("mask","Top Genres")}${top.length?`<div class="gwrap"><div class="dwrap">${donut(top)}<div class="dmid"><b class="${top[0][0].length>11?"lg2":top[0][0].length>7?"lg1":""}">${esc(top[0][0])}</b><small>${Math.round(top[0][1]/tot*100)} %</small></div></div><div class="glg">${top.map(g=>`<div><i style="background:${g[2]}"></i><span>${esc(g[0])}</span><b>${Math.round(g[1]/tot*100)} %</b></div>`).join("")}</div></div>`:'<p class="muted">Keine Genres.</p>'}</section>
+ <section class="stc2">${h("cal","Filme pro Jahrzehnt")}${dec.map(x=>`<div class="row${x[1]===mx&&dec.length>1?" top":""}"><span class="l">${esc(x[0])}</span><div class="bar"><i style="width:${x[1]/mx*100}%"></i></div><span class="v">${x[1]}</span></div>`).join("")||'<p class="muted">Keine Jahresangaben.</p>'}</section>
+ <section class="stc2">${h("mask","Top Genres")}${top.length?`<div class="gwrap"><div class="dwrap">${donut(all.slice(0,6).map((g,i)=>[g[0],g[1],GCOL[i]]).concat(all.slice(6).map(g=>[g[0],g[1],"#526175"])))}<div class="dmid"><b class="${top[0][0].length>11?"lg2":top[0][0].length>7?"lg1":""}">${esc(top[0][0])}</b><small>${Math.round(top[0][1]/tot*100)} %</small></div></div><div class="glg">${top.map(g=>`<div><i style="background:${g[2]}"></i><span>${esc(g[0])}</span><b>${Math.round(g[1]/tot*100)} %</b></div>`).join("")}</div></div>`:'<p class="muted">Keine Genres.</p>'}</section>
  <section class="stc2">${h("clap","Top Regie")}<p class="muted" style="margin:-4px 0 4px;font-size:.82rem">Antippen für das Regal</p>${dir.map(d=>`<button class="dir" data-r="${esc(d[0])}"><span>${esc(d[0])}</span><b>${d[1]}</b></button>`).join("")}</section>`}
 function statPlay(d){if(RM)return;d.querySelectorAll("[data-cn]").forEach(el=>{el.dataset.n=el.dataset.cn;countUp(el,1100)});
  d.querySelectorAll(".bar i").forEach((i,k)=>i.animate([{transform:"scaleX(0)"},{transform:"none"}],{duration:900,delay:k*50,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"}));
