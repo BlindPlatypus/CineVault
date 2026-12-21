@@ -1528,8 +1528,8 @@ async function adScanned(code){const c=code.replace(/^0+/,"");const have=S.films
  if(!AD)openAdd("");
  if(have.length){adSearch();const r=$("#adr");r.innerHTML=`<div class="warn" style="margin-top:6px">Schon in deiner Sammlung:</div>`+have.map(f=>`<button class="hit" data-id="${f.id}" style="margin-top:8px">${cover(f,0)}<span><b>${esc(f.titel)}</b><br><span class="muted">${esc(f.format)}${f.jahr?", "+f.jahr:""}</span></span></button>`).join("");r.querySelectorAll(".hit").forEach(b=>b.onclick=()=>{adClose();openDet(+b.dataset.id)});return}
  AD.bc=code;AD.bcmsg="";AD.viaScan=1;let title="";
- try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),5000);const lr=CL.on&&CL.sb.functions?await Promise.race([CL.sb.functions.invoke("lookup",{body:{ean:code}}),sleep(9000).then(()=>({error:{message:"timeout"}}))]):{error:{message:"offline"}};if(lr.error)console.warn("lookup",lr.error);if(!lr.error&&lr.data){const it=lr.data;if(it&&it.title){title=it.title;const T=it.title;AD.fmt=/4k|uhd/i.test(T)?"4K UHD":/\b3d\b/i.test(T)?"3D":/dvd/i.test(T)&&!/blu/i.test(T)?"DVD":"Blu-ray"}}}catch(e){}
- if(title){AD.q=cleanT(title);AD.noFocus=1;adSearch();adFind()}else{AD.bcmsg="Den Titel dazu habe ich nicht gefunden. Tippe ihn bitte ein.";adSearch()}}
+ try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),5000);const lr=CL.on&&CL.sb.functions?await Promise.race([CL.sb.functions.invoke("lookup",{body:{ean:code}}),sleep(9000).then(()=>({error:{message:"timeout"}}))]):{error:{message:"offline"}};if(lr.error)console.warn("lookup",lr.error);window.__lkErr=lr.error?String(lr.error.message||lr.error.name||"Fehler"):"";if(!lr.error&&lr.data){const it=lr.data;if(it&&it.title){title=it.title;const T=it.title;AD.fmt=/4k|uhd/i.test(T)?"4K UHD":/\b3d\b/i.test(T)?"3D":/dvd/i.test(T)&&!/blu/i.test(T)?"DVD":"Blu-ray"}}}catch(e){}
+ if(title){AD.q=cleanT(title);AD.noFocus=1;adSearch();adFind()}else{AD.bcmsg=window.__lkErr?"Die Barcode-Suche ist gerade nicht erreichbar ("+window.__lkErr.slice(0,60)+"). Tippe den Titel bitte ein.":"Diesen Barcode kennt die Datenbank nicht. Tippe den Titel bitte ein.";adSearch()}}
 
 
 /* ---------- v8: Tastatur ---------- */
