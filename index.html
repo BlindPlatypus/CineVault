@@ -767,6 +767,23 @@ details.stx .dir,details.stx .row{padding-right:64px}
 @keyframes gbar{0%,100%{box-shadow:0 0 6px rgba(255,200,80,.35)}50%{box-shadow:0 0 14px rgba(255,205,90,.85)}}
 @keyframes gtxt{0%,100%{text-shadow:0 0 4px rgba(255,200,80,.3)}50%{text-shadow:0 0 12px rgba(255,210,100,.9)}}
 html.calm .row.top .l,html.calm .row.top .v,html.calm .row.top .bar i{animation:none}
+#p1 .segw{display:flex;align-items:center;gap:10px}#p1 .segw .seg{flex:1;min-width:0}
+.fbtn{flex:none;margin-left:auto;width:46px;height:46px;border-radius:16px;background:rgba(14,32,42,.92);border:1px solid var(--line);color:var(--ink);display:flex;align-items:center;justify-content:center;position:relative}
+.fbtn.on{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 4px 14px rgba(26,111,224,.4)}
+.fdot{position:absolute;top:-6px;left:-6px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:#fff;color:#0c2a4a;font:800 .7rem/19px Inter,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+#fchips{display:flex;gap:6px;overflow-x:auto;margin:0 0 6px;padding:2px 0 4px;scrollbar-width:none;position:relative;z-index:6}#fchips::-webkit-scrollbar{display:none}
+.fch{flex:none;display:flex;align-items:center;gap:6px;border:1px solid rgba(120,200,255,.4);background:rgba(26,111,224,.18);color:#d6efff;border-radius:999px;padding:6px 10px 6px 12px;font-size:.8rem;white-space:nowrap}
+.fch span{opacity:.7;font-size:.72rem}.fch.clr{background:none;border-color:var(--line);color:var(--mut)}
+#rsheet{position:fixed;inset:0;z-index:70;pointer-events:none}#rsheet.on{pointer-events:auto}
+#rsheet .rsb{position:absolute;inset:0;background:rgba(2,8,16,.55);opacity:0;transition:opacity .28s}#rsheet.on .rsb{opacity:1}
+#rsheet .rsp{position:absolute;left:0;right:0;bottom:0;max-height:86vh;overflow:auto;overscroll-behavior:contain;background:linear-gradient(#12283f,#0c1d30);border-radius:24px 24px 0 0;border-top:1px solid rgba(140,200,255,.25);box-shadow:0 -20px 50px rgba(0,0,0,.5);padding:6px 16px 0;transform:translateY(105%);transition:transform .34s cubic-bezier(.2,.8,.2,1)}
+#rsheet.on .rsp{transform:none}
+.rsh{width:44px;height:5px;border-radius:3px;background:rgba(255,255,255,.25);margin:6px auto 10px}
+#rsheet .lab{margin-top:12px}
+#rsheet .setc{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 2px}#rsheet .chip{animation:none}
+.rsf{position:sticky;bottom:0;display:flex;gap:8px;align-items:center;margin:10px -16px 0;padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(12,29,48,0),#0c1d30 28%)}
+.rsf .go{flex:1;margin:0}.rsf .sm{margin:0}
+.lb.decmode .az{grid-template-columns:repeat(3,64px)!important}.lb.decmode .az button{font-size:1.05rem!important}
 </style>
 <script src="sb.js"></script>
 </head>
@@ -2535,6 +2552,82 @@ async function setPoster(f,path,lang,st){let blob=null;try{const r=await fetch(T
 function covFill(){S.films.forEach(f=>{if(!CV.has(f.id)&&f.poster&&typeof f.poster.p==="string"&&f.poster.p[0]==="/")CV.set(f.id,TMI+f.poster.p)});
  if(CL.ff)CL.ff.forEach((f,id)=>{if(!CV.has(id)&&f.poster&&typeof f.poster.p==="string"&&f.poster.p[0]==="/")CV.set(id,TMI+f.poster.p)})}
 const _allV24=all;all=function(){covFill();_allV24()};
+
+/* ---------- v25: Sortieren, Filtern und Ansicht direkt im Regal ---------- */
+var RF={sort:"titel",dir:"asc",fmt:[],seen:"",gen:[],steel:0,box:0,nolent:0},LBK=null;
+const RF0=()=>Object.assign(RF,{sort:"titel",dir:"asc",fmt:[],seen:"",gen:[],steel:0,box:0,nolent:0});
+const fmtK=f=>{const x=f.format||"";return /4k|uhd/i.test(x)?"uhd":x==="3D"?"d3":/dvd/i.test(x)?"dvd":"bd"};
+const isSolo=()=>document.documentElement.classList.contains("solo");
+function rfPass(f){const solo=isSolo();
+ if(RF.fmt.length&&!RF.fmt.includes(fmtK(f)))return false;
+ if(RF.seen==="both"&&(f.ich||(!solo&&f.nic)))return false;if(RF.seen==="b"&&f.ich)return false;if(RF.seen==="n"&&f.nic)return false;if(RF.seen==="seen"&&!f.ich)return false;
+ if(RF.gen.length&&!(f.genres||[]).some(g=>RF.gen.includes(g)))return false;
+ if(RF.steel&&!f.steel)return false;if(RF.box&&!f._box&&!(f.box&&boxes().has(f.box.id)))return false;if(RF.nolent&&f.lent)return false;return true}
+const rfN=()=>RF.fmt.length+(RF.seen?1:0)+RF.gen.length+RF.steel+RF.box+RF.nolent;
+function grid(){const so=RF.sort,desc=RF.dir==="desc";let F=S.films.filter(f=>SV==="s"?f.serie:!f.serie);if(flt)F=F.filter(f=>f.regie===flt);F=F.filter(rfPass);
+ const tk=f=>norm(f.titel),cmp=(a,b)=>tk(a).localeCompare(tk(b),"de",{numeric:true});
+ if(so==="jahr")F.sort((a,b)=>(a.jahr||9999)-(b.jahr||9999)||cmp(a,b));else if(so==="neu")F.sort((a,b)=>(a.added||0)-(b.added||0)||a.id-b.id);else if(so==="min")F.sort((a,b)=>(a.min||0)-(b.min||0)||cmp(a,b));else F.sort(cmp);
+ if(desc)F.reverse();
+ const MON=["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
+ const grp=f=>{if(so==="jahr")return f.jahr?Math.floor(f.jahr/10)*10+"er":"Ohne Jahr";if(so==="neu"){if(!f.added)return "Früher";const d=new Date(f.added);return MON[d.getMonth()]+" "+d.getFullYear()}
+  if(so==="min"){const m=f.min||0;return !m?"Ohne Laufzeit":m<90?"Unter 90 Min.":m<120?"90 bis 120 Min.":m<150?"120 bis 150 Min.":"Über 150 Min."}let c=norm(f.titel)[0]||"#";if(/\d/.test(c))c="#";return c.toUpperCase()};
+ const key=g=>so==="titel"?(g==="#"?"n":g.toLowerCase()):so==="jahr"?(g==="Ohne Jahr"?"dx":"d"+parseInt(g)):"";
+ let h="",l=null;const have=new Set();LBK=so==="jahr"?[]:null;
+ F.forEach(f=>{const g=grp(f);if(g!==l){l=g;const k=key(g);if(k){have.add(k);if(LBK)LBK.push([k,g==="Ohne Jahr"?"?":g])}h+=`<div class="letter"${k?` id="L${k}"`:""}>${esc(g)}</div>`}h+=`<button class="tile" data-id="${f.id}" data-seen="${f.ich?1:0}">${cover(f,1)}<span class="t">${esc(f.titel)}</span></button>`});
+ const gr=$("#gr");if(!gr)return;gr.innerHTML=h||`<p class="muted">${rfN()?"Keine Einträge passen zu deinen Filtern.":SV==="s"?"Keine Serien in der Sammlung.":"Keine Filme in dieser Ansicht."}</p>`;
+ OWNHAVE=have;if(cur===1){lbRender(have,"L");$("#lb").style.display=so==="titel"||so==="jahr"?"flex":"none"}
+ gr.querySelectorAll(".tile").forEach(b=>b.onclick=()=>openDet(+b.dataset.id));wave();rfChips()}
+function lbRender(have,pre){const lb=$("#lb");lb.classList.remove("open");lb.classList.toggle("frmode",pre==="F");const dm=pre==="L"&&RF.sort==="jahr"&&LBK;lb.classList.toggle("decmode",!!dm);
+ const items=dm?LBK.map(([k,t])=>`<button data-l="${k}">${t}</button>`).join(""):["#",..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map(c=>{const k=c==="#"?"n":c.toLowerCase();return `<button data-l="${k}" ${have.has(k)?"":"disabled"}>${c}</button>`}).join("");
+ lb.innerHTML=`<div class="az">${items}</div><button class="tog" aria-label="${dm?"Jahrzehnte öffnen":"Alphabet öffnen"}">${dm?"Jahre":"A–Z"}</button>`;
+ lb.onclick=e=>{const b=e.target.closest("button");if(!b)return;if(b.classList.contains("tog")){lb.classList.toggle("open");return}if(b.dataset.l){lb.classList.remove("open");const t=$("#"+pre+b.dataset.l);const bar=document.querySelector(".panel.on .segw");const off=(parseInt(getComputedStyle(document.documentElement).getPropertyValue("--hh"))||64)+((bar||{offsetHeight:16}).offsetHeight-16);if(t)window.scrollTo({top:t.getBoundingClientRect().top+scrollY-off,behavior:"smooth"})}}}
+const _tabV25=tab;tab=function(n){_tabV25(n);if(n===1){const lb=$("#lb");if(lb)lb.style.display=RF.sort==="titel"||RF.sort==="jahr"?"flex":"none"}};
+const SLI=`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>`;
+const _shelfV25=shelf;shelf=function(){_shelfV25();const w=document.querySelector("#p1 .segw");if(w&&!$("#fbtn")){const b=document.createElement("button");b.id="fbtn";b.className="fbtn";b.setAttribute("aria-label","Sortieren und filtern");b.innerHTML=SLI+'<span class="fdot"></span>';w.insertBefore(b,w.querySelector(".curl"));b.onclick=()=>{buzz(8);rfOpen()}}rfChips()};
+const SORTL={titel:"Titel",jahr:"Jahr",neu:"Hinzugefügt",min:"Laufzeit"},FMTL={bd:"Blu-ray",uhd:"4K UHD",dvd:"DVD",d3:"3D"};
+const seenL=v=>({both:"Von beiden ungesehen",b:(isSolo()?"Ungesehen":P("b").name+" ungesehen"),n:P("n").name+" ungesehen",seen:"Gesehen"})[v]||"";
+function rfChips(){const w=document.querySelector("#p1 .segw");if(!w)return;let c=$("#fchips");const n=rfN(),srt=RF.sort!=="titel"||RF.dir!=="asc";
+ const b=$("#fbtn");if(b){b.classList.toggle("on",n>0||srt);const d=b.querySelector(".fdot");d.textContent=n||"";d.style.display=n?"":"none"}
+ if(!n&&!srt){if(c)c.remove();return}if(!c){c=document.createElement("div");c.id="fchips";w.after(c)}
+ const it=[];if(srt)it.push(["sort","",`${SORTL[RF.sort]} ${RF.dir==="desc"?"↓":"↑"}`]);RF.fmt.forEach(v=>it.push(["fmt",v,FMTL[v]]));if(RF.seen)it.push(["seen",RF.seen,seenL(RF.seen)]);RF.gen.forEach(g=>it.push(["gen",g,g]));
+ if(RF.steel)it.push(["steel","","Steelbooks"]);if(RF.box)it.push(["box","","Boxen"]);if(RF.nolent)it.push(["nolent","","Ohne Verliehene"]);
+ c.innerHTML=it.map(([g,v,t])=>`<button class="fch" data-g="${g}" data-v="${esc(v)}">${esc(t)}<span>✕</span></button>`).join("")+(it.length>1?'<button class="fch clr" data-g="all">Alle entfernen</button>':"");
+ c.querySelectorAll(".fch").forEach(x=>x.onclick=()=>{const g=x.dataset.g,v=x.dataset.v;buzz(8);
+  if(g==="all")RF0();else if(g==="sort"){RF.sort="titel";RF.dir="asc"}else if(g==="fmt"||g==="gen")RF[g]=RF[g].filter(y=>y!==v);else if(g==="seen")RF.seen="";else RF[g]=0;
+  grid();window.scrollTo({top:0})})}
+function rfCount(){return S.films.filter(f=>(SV==="s"?f.serie:!f.serie)&&(!flt||f.regie===flt)&&rfPass(f)).length}
+let rfT=0;
+function rfOpen(){let o=$("#rsheet");if(!o){o=document.createElement("div");o.id="rsheet";document.body.appendChild(o)}
+ const solo=isSolo(),gc={};S.films.filter(f=>SV==="s"?f.serie:!f.serie).forEach(f=>(f.genres||[]).forEach(g=>gc[g]=(gc[g]||0)+1));const G=Object.keys(gc).sort((a,b)=>gc[b]-gc[a]||a.localeCompare(b,"de"));
+ const chip=(g,v,l,on)=>`<button class="chip ${on?"on":""}" data-g="${g}" data-v="${esc(String(v))}">${l}</button>`;
+ const dirL=()=>RF.sort==="titel"?["A → Z","Z → A"]:RF.sort==="neu"?["Älteste zuerst","Neueste zuerst"]:RF.sort==="min"?["Kürzeste zuerst","Längste zuerst"]:["Älteste zuerst","Neueste zuerst"];
+ o.innerHTML=`<div class="rsb"></div><div class="rsp" role="dialog" aria-label="Regal sortieren und filtern"><div class="rsh"></div><h2 style="margin:0 0 6px">Regal</h2>
+ <div class="lab">Sortieren</div><div class="setc">${Object.entries(SORTL).map(([v,l])=>chip("sort",v,l,RF.sort===v)).join("")}</div><div class="setc" id="rsdir">${chip("dir","asc",dirL()[0],RF.dir==="asc")}${chip("dir","desc",dirL()[1],RF.dir==="desc")}</div>
+ <div class="lab">Format</div><div class="setc">${Object.entries(FMTL).map(([v,l])=>chip("fmt",v,l,RF.fmt.includes(v))).join("")}</div>
+ <div class="lab">Gesehen</div><div class="setc">${(solo?[["","Alle"],["b","Ungesehen"],["seen","Gesehen"]]:[["","Alle"],["both","Von beiden ungesehen"],["b",P("b").name+" ungesehen"],["n",P("n").name+" ungesehen"]]).map(([v,l])=>chip("seen",v,esc(l),RF.seen===v)).join("")}</div>
+ ${G.length?`<div class="lab">Genre</div><div class="setc">${G.map(g=>chip("gen",g,esc(g),RF.gen.includes(g))).join("")}</div>`:""}
+ <div class="lab">Sonstiges</div><div class="setc">${chip("steel",1,"Nur Steelbooks",RF.steel)}${chip("box",1,"Nur Boxen",RF.box)}${chip("nolent",1,"Verliehene ausblenden",RF.nolent)}</div>
+ <div class="lab">Ansicht</div><div class="setc">${[3,4,5].map(n=>chip("cols",n,n+" pro Reihe",(+SET.cols||4)===n)).join("")}${chip("seenmk",1,"Gesehene abdunkeln",!!SET.seen)}</div>
+ <p class="muted" style="font-size:.78rem;margin:8px 0 0">Sortierung und Filter gelten bis zum nächsten Start der App, die Ansicht bleibt gespeichert.</p>
+ <div class="rsf"><button class="sm" id="rsr">Zurücksetzen</button><button class="go" id="rsg"></button></div></div>`;
+ const p=o.querySelector(".rsp"),upd=()=>{const n=rfCount();$("#rsg").textContent=`${fmtN(n)} ${SV==="s"?(n===1?"Serie":"Serien"):(n===1?"Film":"Filme")} anzeigen`},apply=()=>{clearTimeout(rfT);rfT=setTimeout(()=>{grid();window.scrollTo({top:0})},120);upd()};
+ const close=()=>{o.classList.remove("on");setTimeout(()=>{if(!o.classList.contains("on"))o.innerHTML=""},350)};
+ p.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const g=b.dataset.g,v=b.dataset.v;buzz(8);
+  const one=()=>p.querySelectorAll(`.chip[data-g="${g}"]`).forEach(x=>x.classList.toggle("on",x===b));
+  if(g==="sort"){if(RF.sort===v)return;RF.sort=v;RF.dir=v==="neu"?"desc":"asc";one();const d=dirL(),bs=$("#rsdir").querySelectorAll(".chip");bs[0].textContent=d[0];bs[1].textContent=d[1];bs.forEach(x=>x.classList.toggle("on",x.dataset.v===RF.dir))}
+  else if(g==="dir"){RF.dir=v;one()}else if(g==="seen"){RF.seen=v;one()}
+  else if(g==="fmt"||g==="gen"){const a=RF[g],i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);b.classList.toggle("on",i<0)}
+  else if(g==="steel"||g==="box"||g==="nolent"){RF[g]=RF[g]?0:1;b.classList.toggle("on",!!RF[g])}
+  else if(g==="cols"){SET.cols=+v;saveSet();applySet();one();return}
+  else if(g==="seenmk"){SET.seen=!SET.seen;saveSet();applySet();b.classList.toggle("on",!!SET.seen);return}
+  apply()});
+ $("#rsr").onclick=()=>{RF0();buzz(12);grid();window.scrollTo({top:0});rfOpen()};$("#rsg").onclick=close;o.querySelector(".rsb").onclick=close;
+ let y0=null,dy=0;p.addEventListener("touchstart",e=>{y0=p.scrollTop<=0?e.touches[0].clientY:null;dy=0},{passive:true});
+ p.addEventListener("touchmove",e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy>0)p.style.transform=`translateY(${dy}px)`},{passive:true});
+ p.addEventListener("touchend",()=>{if(y0==null)return;p.style.transform="";if(dy>90)close();y0=null});
+ upd();requestAnimationFrame(()=>o.classList.add("on"))}
+/* Einstellungen: Regal-Optionen wandern ins Regal */
+const _admV25=admin;admin=function(){_admV25();document.querySelectorAll('#p3 [data-k="cols"],#p3 [data-k="sort"],#p3 [data-k="dir"],#p3 [data-k="seen"]').forEach(x=>{const r=x.closest(".setb,.setr");if(r)r.remove()})};
 
 load();all();introStart();setHH();if(SET.nw!=null)N.w=+SET.nw;tab(+(SET.start||0));addEventListener("load",moveInd);
 loadCovers().then(()=>{if(CV.size)all();clInit()});
